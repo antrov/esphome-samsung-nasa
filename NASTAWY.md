@@ -81,6 +81,7 @@ Wszystkie punkty krzywej są **fabryczne** (kolumna MIM-E03EN, [M s. 26](MIM-E03
 | 4013 | temp. zewn. wyłączająca grzanie w trybie Auto | 35 °C | tak |
 | 3032 | opóźnienie grzałki booster | 20 min | tak |
 | 4041 | zawór mieszający | **1** (wg różnicy temperatur; odczytane przy wdrożeniu 05.12.2026) | nie (fabrycznie 0) |
+| 4042 | docelowa różnica temperatur zaworu mieszającego (grzanie) | **5** (odczytane 05.12.2026) | nie (fabrycznie 10) |
 
 ### 3.2 Nastawy z eksportów historii HA: 10.11.2026 („przed") i 05.12.2026 („teraz") [U]
 
@@ -109,7 +110,7 @@ Bez zmian: FSV 1022, 1041, 1042, 1052, 3011, 3023, 3024, 3031–3033, 3041–304
 2. **Krzywa efektywna z przesunięciem −4 jest nadal za ciepła:** 46 / 43 / 40 / 37 / 34 / 31 °C przy −10 / −5 / 0 / +5 / +10 / +15 °C. Właściciel zgłasza, że mimo −4 jest za ciepło.
 3. **Dawna krzywa** (do 10.11): zadana ok. 32,9 − 0,10·T plus przesunięcie +0,5 K, czyli ok. 33 °C płasko. Działała dobrze w zakresie ok. 0…+12 °C (dane z października i listopada), poza słońcem przy ok. +5 °C. **W mrozie nie była sprawdzona.**
 4. **Temperatury wody w strefach** (mediana w czasie grzania): strefa 1 27,5 → 29,1 °C, strefa 2 30,4 → 38,7 °C. Zmiana zasilania o ok. +7 K przełożyła się głównie na strefę 2 (klimakonwektory). Strefa 1 wzrosła tylko o 1,6 K, ale przy tak niskich temperaturach to dużo: nadwyżka ponad 22 °C w pokoju rośnie z ok. 5,5 do ok. 7 K, więc podłogówka oddaje rząd 30 % więcej ciepła. Przegrzewanie może więc pochodzić z obu stref (weryfikacja 05.12.2026).
-5. **Zawór mieszający pracował w trybie różnicy temperatur** (FSV 4041 = 1, odczytane przy wdrożeniu 05.12.2026) [U]. Podłogówka dostawała zasilanie pomniejszone o FSV 4042 (M s. 40), a krzywa WL1 nie była w ogóle używana, więc każda zmiana zasilania przesuwała podłogówkę o tyle samo. Różnica median stref w stanie „teraz" (38,7 − 29,1 = 9,6 K) pasuje do fabrycznego FSV 4042 = 10 [W]. W stanie „przed" różnica wynosiła tylko 2,9 K (ok. 5,5 K względem zadanej 33 °C), co pasowałoby raczej do FSV 4042 = 5; bez odczytu FSV 4042 nie da się tego rozstrzygnąć [W].
+5. **Zawór mieszający pracował w trybie różnicy temperatur** (FSV 4041 = 1, odczytane przy wdrożeniu 05.12.2026) [U]. Podłogówka dostawała zasilanie pomniejszone o FSV 4042 (M s. 40), a krzywa WL1 nie była w ogóle używana, więc każda zmiana zasilania przesuwała podłogówkę o tyle samo. FSV 4042 = 5 (odczytane 05.12.2026) [U], czyli podłogówka miała dostawać wodę o 5 K chłodniejszą od zasilania. Stan „przed" to potwierdza: zadana 33 °C − 5 K = 28 °C wobec zmierzonych 27,5 °C. Stan „teraz" już nie: przy zadanej ok. 40 °C podłogówka powinna mieć ok. 35 °C, a mediana strefy 1 to 29,1 °C (9,6 K poniżej strefy 2). Zawór nie doszedł więc do celu albo nie mógł; przyczyna nieznana (możliwe: za wolna regulacja przy zmienianym co kilka godzin przesunięciu, ograniczenie hydrauliczne, sposób liczenia mediany) [W]. Dla nowej krzywej nie jest to przeszkodą, bo WL1 celuje w ok. 30 °C przy 0 °C, czyli w temperaturę, którą zawór osiągał.
 6. **Wniosek:** krzywa musi przechodzić przez ok. 33 °C przy 0 °C (tyle działało), przy +5 °C być niższa (ok. 31 °C), rosnąć w mrozie i dla podłogówki być osobną, niższą krzywą przez zawór mieszający.
 
 ## 4. Model obliczeniowy [W]
@@ -174,7 +175,7 @@ Wdrożone 05.12.2026 według zgłoszenia właściciela [U]. Kolumna „Przed" to
 **Po wdrożeniu (do zrobienia):**
 
 1. **Reset zasilania jednostki**, jeśli nie był zrobiony po zmianie FSV 3041: bez niego dezynfekcja może się nie uaktywnić (M s. 24).
-2. Odczytaj i zapisz FSV 4042–4046 (sekcja 10). FSV 4041 jest potwierdzone: było 1, jest 2. FSV 4042 przy wartości 2 nie jest używane, ale jest potrzebne do pełnego cofnięcia.
+2. Odczytaj i zapisz FSV 4044–4046 (sekcja 10). Potwierdzone: FSV 4041 było 1, jest 2; FSV 4042 = 5 (przy FSV 4041 = 2 nieużywane, potrzebne tylko do cofnięcia).
 3. Sprawdź krzywą na żywo. Dla temperatury zewnętrznej T między −20 a +15 °C: `Water law target flow temperature` ≈ 33 − 0,4·T, a `Mixing valve temperature` w czasie grzania dąży do 29,7 − 0,31·T (sekcja 6.1).
 4. Przygotuj pomiary celów z sekcji 6.1: czujniki temperatury w pomieszczeniach, licznik startów sprężarki, czas pracy grzałki.
 5. Przez 2–3 doby nic więcej nie zmieniaj; potem dopisz obserwacje w sekcji 10 i dostrajaj według sekcji 6.2.
@@ -331,7 +332,7 @@ Przykład wpisu (format jak istniejące FSV w `number:`):
 
 | # | Co | Dlaczego ważne | Jak potwierdzić |
 |---|---|---|---|
-| 1 | Wartości FSV 4042–4046 | FSV 4041 jest znane (05.12.2026: 1 → 2). FSV 4042 jest potrzebne do pełnego cofnięcia i do wyjaśnienia stanu „przed" (sekcja 3.3); FSV 4044–4046 decydują o tym, jak szybko zawór dochodzi do celu | Odczyt na sterowniku lub encje po dodaniu do YAML; `Mixing valve temperature` powinna iść po WL1 |
+| 1 | Wartości FSV 4044–4046 i to, czy zawór mieszający dochodzi do celu | FSV 4041 (1 → 2) i FSV 4042 (5) są znane. Przed wdrożeniem podłogówka była ok. 5 K poniżej celu zaworu (sekcja 3.3, punkt 5), więc trzeba sprawdzić, czy zawór nadąża; FSV 4044–4046 decydują o szybkości regulacji | Po wdrożeniu `Mixing valve temperature` w czasie grzania powinna dochodzić do 29,7 − 0,31·T; jeśli stale jest niżej, odczytaj FSV 4044–4046 i sprawdź zawór |
 | 2 | **Gdzie** jest za ciepło (parter / poddasze) i przy jakiej temp. zewn. | Rozstrzyga, który koniec krzywej poprawiać | Obserwacja po wdrożeniu, sekcja 6.2 |
 | 3 | Podział mocy 55,5 % / 44,5 % | Wpływa na wymagania poddasza | Rozstaw rur i powierzchnie z projektu |
 | 4 | Rodzaj posadzki i rozstaw rur podłogówki | Zmienia potrzebną temperaturę parteru o 2–3 K | Projekt instalacji |
@@ -358,8 +359,8 @@ Przykład wpisu (format jak istniejące FSV w `number:`):
 | 05.12.2026 | plan v2 – **odrzucony** | #2011 = −10, #2021 = 34, #2031 = 42 | Dawał 39,2 °C przy 0 °C, a w ciepłe dni więcej niż obecna krzywa z −4 (np. 36,4 wobec 34 °C przy +10 °C), więc nie usunąłby przegrzewania |
 | 05.12.2026 | plan v3 – **zastąpiony przez v3.1** | #2011 = −10, #2021 = 33, #2031 = 37, #2032 = 27; reszta jak w sekcji 5 | Kalibracja na dwóch punktach: dawna ok. 33 °C działała, obecna ok. 40 °C przy −1 °C jest za ciepła. Model fizyczny jest spójny z kalibracją (33,7 °C przy 0 °C) |
 | 05.12.2026 | plan v3.1 (weryfikacja v3) | #2011 −10 → −20, #2021 33 → 36, #2031 37 → 41 (te same proste, przedłużone na mróz). Bez zmiany wartości: poprawione uzasadnienia FSV 1031, 1051, 3021, 2072 i opis chłodzenia; dopisane pomiary celów (6.1), korekta przesunięcia (6.3), koszt dezynfekcji | Sprawdzenie planu z instrukcją, kodem komponentu i celami: stała temperatura, minimalny koszt, żywotność pompy. Szczegóły: sekcja 12 |
-| 05.12.2026 | wdrożenie v3.1 – **obecny stan** | Cała tabela z sekcji 5 (17 wartości), łącznie z FSV 1051 = 55 i FSV 2072 = 12; dezynfekcja włączona z parametrami domyślnymi 70 °C / 10 min. FSV 4041: 1 → 2 (potwierdzone przez właściciela). Według zgłoszenia właściciela, bez odczytu zwrotnego z magistrali [U] | Obserwacje: brak (wpis w dniu wdrożenia) |
-| _wypełnij_ | obserwacje po 2–3 dobach | – | `0x427F` i `0x428C` wobec krzywej przy bieżącej temp. zewn. = ?; temperatura parteru / poddasza = ?; gdzie za ciepło / za zimno; czas pracy grzałki booster; liczba startów sprężarki na dobę; FSV 4042–4046 = ? |
+| 05.12.2026 | wdrożenie v3.1 – **obecny stan** | Cała tabela z sekcji 5 (17 wartości), łącznie z FSV 1051 = 55 i FSV 2072 = 12; dezynfekcja włączona z parametrami domyślnymi 70 °C / 10 min. FSV 4041: 1 → 2 (potwierdzone przez właściciela); FSV 4042 = 5 bez zmiany (odczytane). Według zgłoszenia właściciela, bez odczytu zwrotnego z magistrali [U] | Obserwacje: brak (wpis w dniu wdrożenia) |
+| _wypełnij_ | obserwacje po 2–3 dobach | – | `0x427F` i `0x428C` wobec krzywej przy bieżącej temp. zewn. = ?; temperatura parteru / poddasza = ?; gdzie za ciepło / za zimno; czas pracy grzałki booster; liczba startów sprężarki na dobę; czy `0x428C` dochodzi do WL1; FSV 4044–4046 = ? |
 
 **Szablon kolejnych wpisów:** data · co zmieniono (rejestr, wartość stara → nowa) · powód (objaw, temperatura zewnętrzna) · obserwacja po 2–3 dobach · decyzja (zostaje / cofnięte).
 
