@@ -31,7 +31,7 @@ Inne nieopisane komunikaty, które zmieniły się przy starcie sprężarki: `0x8
 
 Wszystkie poniższe mają już definicje w `components/samsung_nasa/nasa/*.py`; wystarczy dodać wpis z `message: 0x…` lub `fsv: NNNN`. Opisy według instrukcji ([**M**](../MIM-E03EN.pdf), kolumna MIM-E03EN; domyślne · zakres). Nie były w logu 08.10.2026 – wartości nieznane.
 
-Stan z menu sterownika 05.12.2026 (**U**; wszystko poniżej to wartości fabryczne z kolumny MIM-E03EN): FSV 2011 = −10, 2012 = 15, 2021 = 40, 2022 = 25, 2031 = 50, 2032 = 35, 2041 = WL1, 2051 = 30, 2052 = 40, 2061 = 25, 2062 = 18, 2071 = 18, 2072 = 5, 2081 = WL1; FSV 4013 = 35. FSV 4041: wartość nieznana (właściciel potwierdza, że zawór mieszający jest zamontowany). Po wdrożeniu planu v3.1 tego samego dnia (**U**, zgłoszenie właściciela, bez odczytu z magistrali): FSV 2011 = −20, 2021 = 36, 2031 = 41, 2032 = 27, 2072 = 12, 4013 = 18, 4041 = 2 (wartość sprzed zmiany nieodczytana); pozostałe bez zmian. Plan i historia: [`NASTAWY.md`](../NASTAWY.md).
+Stan z menu sterownika 05.12.2026 (**U**; wszystko poniżej to wartości fabryczne z kolumny MIM-E03EN): FSV 2011 = −10, 2012 = 15, 2021 = 40, 2022 = 25, 2031 = 50, 2032 = 35, 2041 = WL1, 2051 = 30, 2052 = 40, 2061 = 25, 2062 = 18, 2071 = 18, 2072 = 5, 2081 = WL1; FSV 4013 = 35. FSV 4041 = 1 (wg różnicy temperatur; odczytane przy wdrożeniu planu, zawór mieszający jest zamontowany). Po wdrożeniu planu v3.1 tego samego dnia (**U**, zgłoszenie właściciela, bez odczytu z magistrali): FSV 2011 = −20, 2021 = 36, 2031 = 41, 2032 = 27, 2072 = 12, 4013 = 18, 4041 = 2 (wcześniej 1); pozostałe bez zmian. Plan i historia: [`NASTAWY.md`](../NASTAWY.md).
 
 | ID | FSV · typ | Co ustawia (domyślnie · zakres) |
 |---|---|---|
@@ -63,7 +63,7 @@ Stan z menu sterownika 05.12.2026 (**U**; wszystko poniżej to wartości fabrycz
 | `0x40A2`<br>IN | 4031 · switch | Zewnętrzny kocioł jako dodatkowe źródło ciepła (Nie) |
 | `0x40A3`<br>IN | 4032 · switch | Priorytet kotła nad pompą ciepła (Nie) |
 | `0x4272`<br>IN | 4033 · number | Temperatura zewnętrzna, poniżej której pracuje kocioł zamiast pompy (−15 · −20…5 °C) |
-| `0x40C0`<br>IN | 4041 · select | Zawór mieszający: 0 brak, 1 wg ΔT, 2 wg krzywej (0) |
+| `0x40C0`<br>IN | 4041 · select | Zawór mieszający: 0 brak, 1 wg ΔT (FSV 4042/4043), 2 wg krzywej WL1 (0). Teksty opcji w komponencie: `No` · `Temp Difference` · `WL`; sterownik pokazuje cyfrę |
 | `0x4286`<br>IN | 4042 · number | Docelowe ΔT zaworu mieszającego, grzanie (10 · 5…15 °C) |
 | `0x4287`<br>IN | 4043 · number | Docelowe ΔT zaworu mieszającego, chłodzenie (10 · 5…15 °C) |
 | `0x40C1`<br>IN | 4044 · number | Współczynnik regulacji zaworu mieszającego (2 · 1…5) |
