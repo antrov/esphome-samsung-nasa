@@ -1,6 +1,6 @@
 # Nastawy krzywej grzewczej, CWU i chłodzenia – plan i historia
 
-> **Status (05.12.2026): plan v3.1 po weryfikacji, jeszcze niewdrożony.** Uzgodniony plan v3 sprawdzono z instrukcją Samsunga, kodem komponentu i trzema celami właściciela (stała temperatura, minimalny koszt, bez szkody dla żywotności pompy). Wynik i lista zmian: sekcja 12. Wartości, które weryfikacja zmieniła względem v3, są w sekcji 5 oznaczone „v3.1" i mają obok wartość z v3 – **do akceptacji właściciela**. Po wdrożeniu uzupełnij kolumnę „Wdrożone" w sekcji 5 i dopisz wiersz w sekcji 10.
+> **Status (05.12.2026): plan v3.1 wdrożony.** Właściciel zgłosił wprowadzenie całej tabeli z sekcji 5 (17 wartości), w tym przedłużenia krzywej na mróz i dezynfekcji 70 °C / 10 min. Wartości są zapisane według zgłoszenia, bez odczytu zwrotnego z magistrali. **Teraz:** przez 2–3 doby nic nie zmieniaj, sprawdź punkty z sekcji 5 („Po wdrożeniu") i 6.1, a obserwacje dopisz w sekcji 10. Zapis weryfikacji planu: sekcja 12.
 >
 > Dokument pełni dwie role: (1) **wpis do historii** nastaw instalacji (co było, co i dlaczego zmieniono, jakie wersje planu odrzucono), (2) **punkt wyjścia do kolejnych zmian** – sekcja 5 to jedyna aktualna tabela nastaw, sekcja 6 mówi, jak je dostrajać, sekcja 9 wylicza, czego nie wiemy, sekcja 10 jest dziennikiem zmian, a sekcja 12 zapisem weryfikacji.
 
@@ -12,9 +12,9 @@ Opisy rejestrów, encji i FSV są w [`catalog/`](catalog/README.md); ten dokumen
 
 - **Cel:** 22 °C w domu przez cały rok, CWU 45–50 °C, chłodzenie poddasza latem, jak najmniej ręcznych poprawek krzywej. Kryteria oceny każdej nastawy (05.12.2026): **stała temperatura**, **minimalny koszt** i **brak szkody dla żywotności pompy** (sekcja 12).
 - **Dlaczego trzeba było poprawiać:** po częściowym resecie wszystkie punkty krzywej są fabryczne. Zasilanie pompy idzie według fabrycznej krzywej klimakonwektorów WL2 (50 °C przy −10 °C, 35 °C przy +15 °C), czyli ok. 40 °C przy 0 °C. To o ok. 7 K za dużo dla tego domu i nawet przesunięcie −4 nie usuwa przegrzewania (sekcja 3.3).
-- **Co proponujemy:** niższe zasilanie klimakonwektorów (**37 °C przy −10 °C → 27 °C przy +15 °C**, ta sama prosta przedłużona do **41 °C przy −20 °C**), podłogówka przez zawór mieszający (**33 °C przy −10 °C → 25 °C przy +15 °C**, przedłużona do 36 °C przy −20 °C), przesunięcie krzywej z powrotem na 0, samoczynne wyłączanie grzania powyżej 18 °C na zewnątrz, zasobnik CWU 45–50 °C, chłodzenie stałą nastawą wody. Razem 17 wartości (sekcja 5).
+- **Co wdrożono (05.12.2026):** niższe zasilanie klimakonwektorów (**37 °C przy −10 °C → 27 °C przy +15 °C**, ta sama prosta przedłużona do **41 °C przy −20 °C**), podłogówka przez zawór mieszający (**33 °C przy −10 °C → 25 °C przy +15 °C**, przedłużona do 36 °C przy −20 °C), przesunięcie krzywej z powrotem na 0, samoczynne wyłączanie grzania powyżej 18 °C na zewnątrz, zasobnik CWU 45–50 °C, chłodzenie stałą nastawą wody. Razem 17 wartości (sekcja 5).
 - **Wynik weryfikacji (sekcja 12):** kierunek planu jest dobry dla wszystkich trzech celów (niższe zasilanie to jednocześnie mniej przegrzewania, wyższe COP i dłuższe, łagodniejsze cykle sprężarki). Poprawiono pięć opisów niezgodnych z instrukcją (chłodzenie, FSV 1031, 1051, 3021, progi CWU w katalogu), przedłużono krzywą na mróz i dopisano, co mierzyć, żeby cele dało się sprawdzić.
-- **Czego nie wiemy:** wartości FSV 4041, tego, **gdzie** (parter czy poddasze) jest za ciepło, oraz liczby i mocy klimakonwektorów przy niskich temperaturach (sekcja 9).
+- **Czego nie wiemy:** czy nowa krzywa trafia (brak obserwacji po wdrożeniu), wartości FSV 4041 sprzed zmiany, tego, **gdzie** (parter czy poddasze) jest za ciepło, oraz liczby i mocy klimakonwektorów przy niskich temperaturach (sekcja 9).
 
 ## 2. Dane wejściowe
 
@@ -58,7 +58,9 @@ Do doboru krzywej liczy się **4,0 kW** (CWU nie idzie przez krzywą grzewczą).
 
 Karta produktu (krótki PDF „Karta produktu Vido S2") **nie zawiera** progu 30 °C ani mocy dla konkretnego modelu: podaje tylko listy mocy bez przypisania do rozmiarów. Katalog techniczny Purmo 07/2022 nie był dostępny. Moc VS 13 przy niskich temperaturach jest więc szacunkiem (sekcja 4).
 
-## 3. Stan wyjściowy – 05.12.2026
+## 3. Stan wyjściowy – 05.12.2026 (przed wdrożeniem v3.1)
+
+Sekcja opisuje stan **sprzed** wdrożenia planu; słowo „teraz" oznacza tu 05.12.2026 przed zmianą nastaw. Stan po wdrożeniu: sekcja 5.
 
 ### 3.1 Menu sterownika, FSV 20xx i inne [U]
 
@@ -142,39 +144,41 @@ Skrypt do odtworzenia: załącznik A.
 
 ## 5. Plan nastaw (jedyna aktualna tabela)
 
-Kolumna „Teraz" jest też **instrukcją cofnięcia**. Rejestry bez encji w YAML (20xx, 4013, 4041) ustawia się na razie tylko na sterowniku (sekcja 8).
+Wdrożone 05.12.2026 według zgłoszenia właściciela [U]. Kolumna „Przed" to stan sprzed wdrożenia i zarazem **instrukcja cofnięcia**. Rejestry bez encji w YAML (20xx, 4013, 4041) ustawia się na razie tylko na sterowniku (sekcja 8).
 
-| Wdrożone | Sekcja | Rejestr | Komunikat NASA | Teraz | Ustaw | Po co |
+| Wdrożone | Sekcja | Rejestr | Komunikat NASA | Przed | Ustawiono | Po co |
 |---|---|---|---|---|---|---|
-| [ ] | Krzywa | FSV 2011 – temp. zewn. punktu zimnego krzywej | `0x4254` | −10 | **−20** (v3.1; v3: −10) | Krzywa ma rosnąć także w mrozie. W v3 była płaska poniżej −10 °C, co przy −15 °C dawało klimakonwektorom ok. 87 %, a przy −20 °C ok. 77 % potrzebnej mocy (podłogówce 98 % i 87 %) – wymagałoby to ręcznego przesunięcia, czyli kłóci się z celem „stała temperatura" [W] |
-| [ ] | Krzywa | FSV 2021 – WL1 podłogówka, woda przy punkcie zimnym (−20 °C i poniżej) | `0x4256` | 40 | **36** (v3.1; v3: 33 przy −10 °C) | Ta sama prosta co w v3: 32,9 °C przy −10 °C, 29,7 °C przy 0 °C. Podłogówka potrzebuje ok. 29–30 °C przy 0 °C; fabryczne 40 °C jest za ciepłe |
-| [ ] | Krzywa | FSV 2031 – WL2 klimakonwektory, woda przy punkcie zimnym (−20 °C i poniżej) | `0x4258` | 50 | **41** (v3.1; v3: 37 przy −10 °C) | Zasilanie pompy. Ta sama prosta co w v3: 37 °C przy −10 °C, 33 °C przy 0 °C (tyle działało); model daje 40 °C przy −20 °C |
-| [ ] | Krzywa | FSV 2032 – WL2 klimakonwektory, woda przy +15 °C | `0x4259` | 35 | **27** | Krzywa ma przy +5 °C dać ok. 31 °C (słońce przy +5 °C było za ciepłe przy 33 °C) |
-| [ ] | Krzywa | FSV 4041 – zawór mieszający | `0x40C0` | ? | **2** | Podłogówka ma iść wg krzywej WL1, nie wg stałej różnicy od zasilania (M s. 40). Najpierw odczytaj bieżącą wartość i zapisz w sekcji 10 |
-| [ ] | Krzywa | Heating Curve Shift | `0x4248` | −4 | **0** | −4 było łatą na fabryczną krzywą; nowa krzywa jest już wycelowana |
-| [ ] | Krzywa | FSV 4013 – temp. zewn. wyłączająca grzanie | `0x426E` | 35 | **18** | W trybie Auto grzanie samo się zatrzymuje powyżej 18 °C (M s. 39, 53). Mniej pracy w pogodę, w której dom nie potrzebuje ciepła, to mniej krótkich cykli sprężarki; do obniżenia na 16, jeśli sprężarka taktuje przy 14–18 °C (sekcja 6.2) |
-| [ ] | Limity | FSV 1031 – woda grzewcza maks. | `0x424E` | 65 | **45** | Górny limit **nastawy** wody grzewczej (M s. 24–25); nie przycina krzywej (szczyt 41 °C plus ewentualne przesunięcie). To nie jest zabezpieczenie podłogówki: chroni ją zawór mieszający. Ładowania CWU limit nie dotyczy (log 08.10.2026: przy FSV 1031 = 37 cel wylotu w czasie CWU wynosił 70 °C, [`catalog/dhw.md`](catalog/dhw.md)) |
-| [ ] | CWU | Hot Water Target Temperature | `0x4235` | 45 | **50** | Przy celu nie wyższym niż FSV 3021 pompa kończy przy celu i startuje przy celu − FSV 3023 (5 K), czyli okno 45–50 °C (M s. 32, 34). Koszt wymagania 45–50 °C: rząd 10–15 % więcej energii na CWU niż przy celu 45 °C [W] |
-| [ ] | CWU | FSV 1051 – CWU maks. nastawa | `0x4252` | 58 | **55** (opcjonalnie) | Tylko górny limit nastawy CWU (M s. 24–25). Przy celu 50 °C nie wpływa na czas pracy ani koszt; zmiana porządkowa (blokuje przypadkowe ustawienie celu powyżej 55 °C) |
-| [ ] | CWU | FSV 3021 – CWU maks. samą pompą | `0x4260` | 58 | **55** | Przy celu 50 °C bez wpływu na codzienną pracę (M s. 34). Liczy się przy dezynfekcji: do tej temperatury grzeje sprężarka, wyżej grzałka. 55 zamiast 58 °C to niższe ciśnienie skraplania (łagodniej dla sprężarki) za ok. 0,5 kWh grzałki więcej na cykl [W]. Wartość domyślna zależy od jednostki (55/63/70, M s. 30) |
-| [ ] | CWU | FSV 3025 – maks. czas CWU przy jednoczesnym ogrzewaniu | `0x4264` | 60 | **90** | Ma być większe niż FSV 3032 (M s. 33) |
-| [ ] | CWU | FSV 3032 – opóźnienie grzałki booster | `0x4266` | 20 | **60** | Pompa ma godzinę, zanim dołączy grzałka (COP 1). Dogrzanie zasobnika o 5 K to ok. 1,7 kWh ciepła, czyli ok. 25–35 min pracy pompy [W], więc poza dezynfekcją grzałka nie powinna się włączać (kontrola: sekcja 6.1) |
-| [ ] | CWU | FSV 3041 – dezynfekcja | `0x4099` | 0 | **1** (zalecenie, decyzja właściciela) | Cyrkulacja i 45–50 °C sprzyjają legionelli. Koszt przy domyślnych 70 °C / 10 min (piątek 23:00): grzałka ok. 5–7 kWh na tydzień, ok. 270–360 kWh rocznie [W]. Tańszy wariant: FSV 3044 = 60 °C i FSV 3045 = 60 min, ok. 2–3,5 kWh na tydzień [W] (takie parametry Samsung stosuje przy dezynfekcji samą pompą R290, M s. 35). Po zmianie FSV 3041–3046 **reset zasilania** jednostki (M s. 24). Wymaga zaworu mieszającego na wyjściu CWU (oparzenia) |
-| [ ] | Chłodzenie | FSV 1011 – woda chłodząca maks. | `0x424A` | 25 | **18** | Górny limit nastawy wody w chłodzeniu (M s. 24–25). Wentylator Vido w chłodzeniu rusza tylko poniżej 20 °C (V), więc limit 18 °C nie pozwala ustawić wody, przy której klimakonwektory nie ruszą |
-| [ ] | Chłodzenie | FSV 1012 – woda chłodząca min. | `0x424B` | 16 | **12** | Dolny limit nastawy: pozwala ustawić chłodniejszą wodę, sam niczego nie zmienia. Zaczynaj od nastawy 17–18 °C (sekcja 7). Bez paroszczelnej izolacji rur zostaw 16 |
-| [ ] | Chłodzenie | FSV 2072 – WL2 chłodzenie, woda przy 40 °C | `0x425F` | 5 | **12** (opcjonalnie) | Wg instrukcji w trybie Cool obowiązuje stała nastawa wody, a nie krzywa (M s. 8), więc zmiana najpewniej nie ma skutku. Zabezpiecza przed 5 °C, gdyby krzywa chłodzenia jednak zadziałała [W] |
+| [x] | Krzywa | FSV 2011 – temp. zewn. punktu zimnego krzywej | `0x4254` | −10 | **−20** (v3.1; v3: −10) | Krzywa ma rosnąć także w mrozie. W v3 była płaska poniżej −10 °C, co przy −15 °C dawało klimakonwektorom ok. 87 %, a przy −20 °C ok. 77 % potrzebnej mocy (podłogówce 98 % i 87 %) – wymagałoby to ręcznego przesunięcia, czyli kłóci się z celem „stała temperatura" [W] |
+| [x] | Krzywa | FSV 2021 – WL1 podłogówka, woda przy punkcie zimnym (−20 °C i poniżej) | `0x4256` | 40 | **36** (v3.1; v3: 33 przy −10 °C) | Ta sama prosta co w v3: 32,9 °C przy −10 °C, 29,7 °C przy 0 °C. Podłogówka potrzebuje ok. 29–30 °C przy 0 °C; fabryczne 40 °C jest za ciepłe |
+| [x] | Krzywa | FSV 2031 – WL2 klimakonwektory, woda przy punkcie zimnym (−20 °C i poniżej) | `0x4258` | 50 | **41** (v3.1; v3: 37 przy −10 °C) | Zasilanie pompy. Ta sama prosta co w v3: 37 °C przy −10 °C, 33 °C przy 0 °C (tyle działało); model daje 40 °C przy −20 °C |
+| [x] | Krzywa | FSV 2032 – WL2 klimakonwektory, woda przy +15 °C | `0x4259` | 35 | **27** | Krzywa ma przy +5 °C dać ok. 31 °C (słońce przy +5 °C było za ciepłe przy 33 °C) |
+| [x] | Krzywa | FSV 4041 – zawór mieszający | `0x40C0` | nieodczytane | **2** | Podłogówka ma iść wg krzywej WL1, nie wg stałej różnicy od zasilania (M s. 40). Wartość sprzed zmiany nie została odczytana, więc cofnięcie nie ma punktu odniesienia; potwierdź na sterowniku, że jest 2 |
+| [x] | Krzywa | Heating Curve Shift | `0x4248` | −4 | **0** | −4 było łatą na fabryczną krzywą; nowa krzywa jest już wycelowana |
+| [x] | Krzywa | FSV 4013 – temp. zewn. wyłączająca grzanie | `0x426E` | 35 | **18** | W trybie Auto grzanie samo się zatrzymuje powyżej 18 °C (M s. 39, 53). Mniej pracy w pogodę, w której dom nie potrzebuje ciepła, to mniej krótkich cykli sprężarki; do obniżenia na 16, jeśli sprężarka taktuje przy 14–18 °C (sekcja 6.2) |
+| [x] | Limity | FSV 1031 – woda grzewcza maks. | `0x424E` | 65 | **45** | Górny limit **nastawy** wody grzewczej (M s. 24–25); nie przycina krzywej (szczyt 41 °C plus ewentualne przesunięcie). To nie jest zabezpieczenie podłogówki: chroni ją zawór mieszający. Ładowania CWU limit nie dotyczy (log 08.10.2026: przy FSV 1031 = 37 cel wylotu w czasie CWU wynosił 70 °C, [`catalog/dhw.md`](catalog/dhw.md)) |
+| [x] | CWU | Hot Water Target Temperature | `0x4235` | 45 | **50** | Przy celu nie wyższym niż FSV 3021 pompa kończy przy celu i startuje przy celu − FSV 3023 (5 K), czyli okno 45–50 °C (M s. 32, 34). Koszt wymagania 45–50 °C: rząd 10–15 % więcej energii na CWU niż przy celu 45 °C [W] |
+| [x] | CWU | FSV 1051 – CWU maks. nastawa | `0x4252` | 58 | **55** | Tylko górny limit nastawy CWU (M s. 24–25). Przy celu 50 °C nie wpływa na czas pracy ani koszt; zmiana porządkowa (blokuje przypadkowe ustawienie celu powyżej 55 °C) |
+| [x] | CWU | FSV 3021 – CWU maks. samą pompą | `0x4260` | 58 | **55** | Przy celu 50 °C bez wpływu na codzienną pracę (M s. 34). Liczy się przy dezynfekcji: do tej temperatury grzeje sprężarka, wyżej grzałka. 55 zamiast 58 °C to niższe ciśnienie skraplania (łagodniej dla sprężarki) za ok. 0,5 kWh grzałki więcej na cykl [W]. Wartość domyślna zależy od jednostki (55/63/70, M s. 30) |
+| [x] | CWU | FSV 3025 – maks. czas CWU przy jednoczesnym ogrzewaniu | `0x4264` | 60 | **90** | Ma być większe niż FSV 3032 (M s. 33) |
+| [x] | CWU | FSV 3032 – opóźnienie grzałki booster | `0x4266` | 20 | **60** | Pompa ma godzinę, zanim dołączy grzałka (COP 1). Dogrzanie zasobnika o 5 K to ok. 1,7 kWh ciepła, czyli ok. 25–35 min pracy pompy [W], więc poza dezynfekcją grzałka nie powinna się włączać (kontrola: sekcja 6.1) |
+| [x] | CWU | FSV 3041 – dezynfekcja | `0x4099` | 0 | **1** (wybrano 70 °C / 10 min) | Cyrkulacja i 45–50 °C sprzyjają legionelli. Koszt przy domyślnych 70 °C / 10 min (piątek 23:00): grzałka ok. 5–7 kWh na tydzień, ok. 270–360 kWh rocznie [W]. Tańszy wariant na przyszłość: FSV 3044 = 60 °C i FSV 3045 = 60 min, ok. 2–3,5 kWh na tydzień [W] (takie parametry Samsung stosuje przy dezynfekcji samą pompą R290, M s. 35). Po zmianie FSV 3041–3046 **reset zasilania** jednostki (M s. 24). Wymaga zaworu mieszającego na wyjściu CWU (oparzenia) |
+| [x] | Chłodzenie | FSV 1011 – woda chłodząca maks. | `0x424A` | 25 | **18** | Górny limit nastawy wody w chłodzeniu (M s. 24–25). Wentylator Vido w chłodzeniu rusza tylko poniżej 20 °C (V), więc limit 18 °C nie pozwala ustawić wody, przy której klimakonwektory nie ruszą |
+| [x] | Chłodzenie | FSV 1012 – woda chłodząca min. | `0x424B` | 16 | **12** | Dolny limit nastawy: pozwala ustawić chłodniejszą wodę, sam niczego nie zmienia. Zaczynaj od nastawy 17–18 °C (sekcja 7). Bez paroszczelnej izolacji rur zostaw 16 |
+| [x] | Chłodzenie | FSV 2072 – WL2 chłodzenie, woda przy 40 °C | `0x425F` | 5 | **12** | Wg instrukcji w trybie Cool obowiązuje stała nastawa wody, a nie krzywa (M s. 8), więc zmiana najpewniej nie ma skutku. Zabezpiecza przed 5 °C, gdyby krzywa chłodzenia jednak zadziałała [W] |
 
-**Wersja v3 zamiast v3.1** (jeśli właściciel nie akceptuje przedłużenia krzywej na mróz): FSV 2011 zostaje −10, FSV 2021 = 33, FSV 2031 = 37. W zakresie −10…+15 °C obie wersje dają to samo (różnica do 0,15 K na podłogówce); różnią się tylko poniżej −10 °C.
+**Powrót do wersji v3** (gdyby przedłużenie krzywej na mróz się nie sprawdziło): FSV 2011 = −10, FSV 2021 = 33, FSV 2031 = 37. W zakresie −10…+15 °C obie wersje dają to samo (różnica do 0,15 K na podłogówce); różnią się tylko poniżej −10 °C.
 
 **Świadomie bez zmian:** FSV 2012 = 15, 2022 = 25 (to zarazem minimum z FSV 1032), 1032 = 25 (niżej nie schodzić, bo tyle wynosi koniec krzywej podłogówki), 2041 i 2081 (ignorowane przy dwóch strefach), 2051–2062 i 2071 (fabryczne wystarczają), 3022 = 0 (przy celu nie wyższym niż FSV 3021 bez znaczenia, M s. 34), 3023 = 5 (najmniejsza dozwolona; większa dałaby rzadsze starty na CWU, ale zasobnik poniżej 45 °C), 3026 = 3 h, tryb CWU Standard (tryb Economic obniża cel o FSV 5021, domyślnie 5 K, M s. 42, więc okno spadłoby do 40–45 °C; grzałkę trzyma z dala opóźnienie FSV 3032), FSV 1061 = 0 (histereza wody grzewczej; zmieniać dopiero przy taktowaniu, sekcja 6.2), FSV 4042–4046 (parametry zaworu mieszającego muszą pasować do siłownika), 4061 = 1, 4062/4063.
 
-**Kolejność wdrożenia:**
+**Po wdrożeniu (do zrobienia):**
 
-1. Zanim cokolwiek zmienisz: przygotuj pomiary z sekcji 6.1 (czujniki temperatury w pomieszczeniach, licznik startów sprężarki, czas pracy grzałki). Bez nich nie da się ocenić, czy plan spełnia cele „stała temperatura" i „żywotność".
-2. Odczytaj i zapisz FSV 4041–4046 (sekcja 10, kolumna „Obserwacje").
-3. Krzywa: FSV 2011, 2021, 2031, 2032, 4041, przesunięcie 0, 4013, 1031.
-4. CWU i chłodzenie; FSV 3041 (i ewentualnie 3044, 3045) na końcu, bo wymaga resetu zasilania.
-5. Przez 2–3 doby nic więcej nie zmieniaj (sekcja 6).
+1. **Reset zasilania jednostki**, jeśli nie był zrobiony po zmianie FSV 3041: bez niego dezynfekcja może się nie uaktywnić (M s. 24).
+2. Potwierdź na sterowniku FSV 4041 = 2 i zapisz FSV 4042–4046 (sekcja 10). Wartość FSV 4041 sprzed zmiany nie została odczytana.
+3. Sprawdź krzywą na żywo. Dla temperatury zewnętrznej T między −20 a +15 °C: `Water law target flow temperature` ≈ 33 − 0,4·T, a `Mixing valve temperature` w czasie grzania dąży do 29,7 − 0,31·T (sekcja 6.1).
+4. Przygotuj pomiary celów z sekcji 6.1: czujniki temperatury w pomieszczeniach, licznik startów sprężarki, czas pracy grzałki.
+5. Przez 2–3 doby nic więcej nie zmieniaj; potem dopisz obserwacje w sekcji 10 i dostrajaj według sekcji 6.2.
+6. Pierwsza dezynfekcja: najbliższy piątek, 11.12.2026, 23:00. Sprawdź, czy `Warm water` doszło do 70 °C i czy nie ma błędu E919.
+7. Przed latem: nastawa wody strefy 2 w trybie Cool (17–18 °C, sekcja 7).
 
 ### 5.1 Krzywe wynikowe [°C]
 
@@ -183,7 +187,7 @@ Kolumna „Teraz" jest też **instrukcją cofnięcia**. Rejestry bez encji w YAM
 | **Zasilanie, WL2 (v3.1)** – `0x427F` | **41** | **39** | **37** | **35** | **33** | **31** | **29** | **27** |
 | **Podłogówka, WL1 (v3.1)** – `0x428C` | **36** | **34,4** | **32,9** | **31,3** | **29,7** | **28,1** | **26,6** | **25** |
 | Wersja v3 (płaska poniżej −10 °C): WL2 / WL1 | 37 / 33 | 37 / 33 | 37 / 33 | 35 / 31,4 | 33 / 29,8 | 31 / 28,2 | 29 / 26,6 | 27 / 25 |
-| Obecnie: fabryczna WL2 z przesunięciem −4 | 46 | 46 | 46 | 43 | 40 | 37 | 34 | 31 |
+| Przed wdrożeniem: fabryczna WL2 z przesunięciem −4 | 46 | 46 | 46 | 43 | 40 | 37 | 34 | 31 |
 | Dawna krzywa (do 10.11; sprawdzona tylko w 0…+12 °C) | – | – | – | – | ok. 33 | 33 | 33 | – |
 | Potrzeba wg modelu: klimakonwektory | 40,0 | 38,5 | 36,9 | 35,4 | 33,7 | 32,0 | 30,2 | 28,2 |
 | Potrzeba wg modelu: podłogówka (drewno) | 34,4 | 33,1 | 31,9 | 30,7 | 29,4 | 28,2 | 27,0 | 25,7 |
@@ -326,7 +330,7 @@ Przykład wpisu (format jak istniejące FSV w `number:`):
 
 | # | Co | Dlaczego ważne | Jak potwierdzić |
 |---|---|---|---|
-| 1 | Wartość FSV 4041 (i 4042–4046) | Od niej zależy, czy WL1 w ogóle działa | Odczyt na sterowniku lub encja po dodaniu do YAML |
+| 1 | Wartość FSV 4041 (i 4042–4046) | Od niej zależy, czy WL1 w ogóle działa. 05.12.2026 zgłoszona jako ustawiona na 2 razem z całą tabelą; wartość sprzed zmiany nieodczytana | Odczyt na sterowniku lub encja po dodaniu do YAML; `Mixing valve temperature` powinna iść po WL1 |
 | 2 | **Gdzie** jest za ciepło (parter / poddasze) i przy jakiej temp. zewn. | Rozstrzyga, który koniec krzywej poprawiać | Obserwacja po wdrożeniu, sekcja 6.2 |
 | 3 | Podział mocy 55,5 % / 44,5 % | Wpływa na wymagania poddasza | Rozstaw rur i powierzchnie z projektu |
 | 4 | Rodzaj posadzki i rozstaw rur podłogówki | Zmienia potrzebną temperaturę parteru o 2–3 K | Projekt instalacji |
@@ -352,8 +356,9 @@ Przykład wpisu (format jak istniejące FSV w `number:`):
 | 05.12.2026 | plan v1 – **odrzucony** | #2011 = −20, WL1 35 → 25, WL2 42 → 35 | Oparty tylko na obliczeniach, bez kalibracji na danych |
 | 05.12.2026 | plan v2 – **odrzucony** | #2011 = −10, #2021 = 34, #2031 = 42 | Dawał 39,2 °C przy 0 °C, a w ciepłe dni więcej niż obecna krzywa z −4 (np. 36,4 wobec 34 °C przy +10 °C), więc nie usunąłby przegrzewania |
 | 05.12.2026 | plan v3 – **zastąpiony przez v3.1** | #2011 = −10, #2021 = 33, #2031 = 37, #2032 = 27; reszta jak w sekcji 5 | Kalibracja na dwóch punktach: dawna ok. 33 °C działała, obecna ok. 40 °C przy −1 °C jest za ciepła. Model fizyczny jest spójny z kalibracją (33,7 °C przy 0 °C) |
-| 05.12.2026 | plan v3.1 – **obecny** (weryfikacja v3) | #2011 −10 → −20, #2021 33 → 36, #2031 37 → 41 (te same proste, przedłużone na mróz). Bez zmiany wartości: poprawione uzasadnienia FSV 1031, 1051, 3021, 2072 i opis chłodzenia; dopisane pomiary celów (6.1), korekta przesunięcia (6.3), koszt dezynfekcji | Sprawdzenie planu z instrukcją, kodem komponentu i celami: stała temperatura, minimalny koszt, żywotność pompy. Szczegóły: sekcja 12. Zmiana krzywej wymaga akceptacji właściciela (powrót do v3: sekcja 5) |
-| _wypełnij_ | wdrożenie v3.1 | Co dokładnie ustawiono | Obserwacje: FSV 4041 = ?, `0x427F` przy 0 °C = ?, gdzie za ciepło / za zimno |
+| 05.12.2026 | plan v3.1 (weryfikacja v3) | #2011 −10 → −20, #2021 33 → 36, #2031 37 → 41 (te same proste, przedłużone na mróz). Bez zmiany wartości: poprawione uzasadnienia FSV 1031, 1051, 3021, 2072 i opis chłodzenia; dopisane pomiary celów (6.1), korekta przesunięcia (6.3), koszt dezynfekcji | Sprawdzenie planu z instrukcją, kodem komponentu i celami: stała temperatura, minimalny koszt, żywotność pompy. Szczegóły: sekcja 12 |
+| 05.12.2026 | wdrożenie v3.1 – **obecny stan** | Cała tabela z sekcji 5 (17 wartości), łącznie z FSV 1051 = 55 i FSV 2072 = 12; dezynfekcja włączona z parametrami domyślnymi 70 °C / 10 min. FSV 4041 = 2, wartość sprzed zmiany nieodczytana. Według zgłoszenia właściciela, bez odczytu zwrotnego z magistrali [U] | Obserwacje: brak (wpis w dniu wdrożenia) |
+| _wypełnij_ | obserwacje po 2–3 dobach | – | `0x427F` i `0x428C` wobec krzywej przy bieżącej temp. zewn. = ?; temperatura parteru / poddasza = ?; gdzie za ciepło / za zimno; czas pracy grzałki booster; liczba startów sprężarki na dobę; FSV 4041–4046 = ? |
 
 **Szablon kolejnych wpisów:** data · co zmieniono (rejestr, wartość stara → nowa) · powód (objaw, temperatura zewnętrzna) · obserwacja po 2–3 dobach · decyzja (zostaje / cofnięte).
 
@@ -393,7 +398,7 @@ Plan v3 sprawdzono pod kątem trzech celów właściciela: **stała temperatura*
 | 2 | FSV 1031 = 45 to „zabezpieczenie podłogówki" | Limit nastawy, nie zabezpieczenie; podłogówkę chroni zawór mieszający | M s. 24–25; log 08.10.2026 (cel wylotu 70 °C przy FSV 1031 = 37) | Wartość bez zmian |
 | 3 | FSV 1051 = 55, bo „wyższe maksimum wydłuża pracę sprężarki" | Tylko limit nastawy CWU; przy celu 50 °C bez wpływu na pracę i koszt | M s. 24–25 | Zmiana opcjonalna |
 | 4 | FSV 3021 = 55 to „wartość domyślna" | Domyślna zależy od jednostki (55/63/70); przy celu 50 °C liczy się tylko przy dezynfekcji | M s. 30, 34 | Wartość bez zmian (łagodniej dla sprężarki) |
-| 5 | Krzywa płaska poniżej −10 °C, brak korygowany ręcznie | Te same proste przedłużone do −20 °C (FSV 2011 = −20, 2021 = 36, 2031 = 41) | cel „stała temperatura"; model z sekcji 4 [W] | **3 wartości zmienione – do akceptacji** |
+| 5 | Krzywa płaska poniżej −10 °C, brak korygowany ręcznie | Te same proste przedłużone do −20 °C (FSV 2011 = −20, 2021 = 36, 2031 = 41) | cel „stała temperatura"; model z sekcji 4 [W] | 3 wartości zmienione; zaakceptowane i wdrożone 05.12.2026 |
 | 6 | „Model niezależnie potwierdza dane" | Model jest spójny z danymi, ale moc klimakonwektorów jest założeniem; pomija też zyski wewnętrzne | sekcja 4 | Brak; uczciwsza ocena pewności |
 | 7 | Katalog: pompa kończy grzanie CWU przy „cel + FSV 3022" | Przy celu nie wyższym niż FSV 3021: stop przy celu, start przy celu − FSV 3023; FSV 3022 działa tylko przy celu powyżej FSV 3021 | M s. 32, 34 | Poprawione w [`catalog/dhw.md`](catalog/dhw.md) i [`catalog/fsv.md`](catalog/fsv.md) |
 
@@ -405,11 +410,11 @@ Plan v3 sprawdzono pod kątem trzech celów właściciela: **stała temperatura*
 | **Minimalny koszt** | Zasilanie niższe o ok. 7 K: rząd 13–19 % mniej energii na ogrzewanie [W]; grzałka booster dopiero po 60 min; grzanie wyłączone powyżej 18 °C | Cel CWU 50 zamiast 45 °C: rząd 10–15 % więcej na CWU [W] (cena wymagania 45–50 °C); dezynfekcja 70 °C: ok. 270–360 kWh rocznie [W]; niewyjaśnione 11,5 h pracy grzałki | Kontrola czasu pracy grzałki (6.1); tańszy wariant dezynfekcji 60 °C / 60 min (sekcja 5); COP dobowy przed i po |
 | **Żywotność pompy** | Niższe zasilanie to mniejszy spręż i dłuższe cykle na niższej częstotliwości; krzywa pogodowa zamiast termostatu włącz/wyłącz; FSV 3021 = 55; brak częstych zapisów FSV; zasilanie zostaje włączone latem | Taktowanie w łagodną pogodę (potrzeba domu poniżej minimalnej mocy sprężarki, rząd 1,2 kW [W]); chłodzenie na samych klimakonwektorach (mała pojemność wodna, błąd E911); liczba startów nie jest dziś mierzona | Licznik startów (6.1); FSV 4013 = 16 i FSV 1061 przy taktowaniu (6.2); FSV 1062 lub bufor w chłodzeniu (7) |
 
-### 12.4 Decyzje dla właściciela
+### 12.4 Decyzje właściciela
 
-1. **Krzywa na mróz:** v3.1 (FSV 2011 = −20, 2021 = 36, 2031 = 41) czy v3 (−10, 33, 37 i ręczne przesunięcie w mrozie). Zalecenie: v3.1.
-2. **Dezynfekcja:** wyłączona (0 kWh, ryzyko legionelli przy 45–50 °C z cyrkulacją), 70 °C / 10 min (ok. 5–7 kWh na tydzień) albo 60 °C / 60 min (ok. 2–3,5 kWh na tydzień). Zalecenie: włączyć; wybór wariantu to kompromis kosztu i pewności.
-3. **Czujniki pokojowe i korekta przesunięcia (6.3):** bez nich cel „stała temperatura" zależy wyłącznie od trafności krzywej. Zalecenie: najpierw same czujniki i obserwacja, automatyzacja po 2–3 tygodniach danych.
+1. **Krzywa na mróz:** v3.1 (FSV 2011 = −20, 2021 = 36, 2031 = 41) czy v3 (−10, 33, 37 i ręczne przesunięcie w mrozie). Zalecenie: v3.1. **Decyzja 05.12.2026: v3.1, wdrożone.**
+2. **Dezynfekcja:** wyłączona (0 kWh, ryzyko legionelli przy 45–50 °C z cyrkulacją), 70 °C / 10 min (ok. 5–7 kWh na tydzień) albo 60 °C / 60 min (ok. 2–3,5 kWh na tydzień). Zalecenie: włączyć; wybór wariantu to kompromis kosztu i pewności. **Decyzja 05.12.2026: włączona, 70 °C / 10 min.**
+3. **Czujniki pokojowe i korekta przesunięcia (6.3):** bez nich cel „stała temperatura" zależy wyłącznie od trafności krzywej. Zalecenie: najpierw same czujniki i obserwacja, automatyzacja po 2–3 tygodniach danych. **Decyzja: otwarta.**
 
 ## Załącznik A. Skrypt obliczeniowy
 
