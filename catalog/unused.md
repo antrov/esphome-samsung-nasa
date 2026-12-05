@@ -31,7 +31,7 @@ Inne nieopisane komunikaty, które zmieniły się przy starcie sprężarki: `0x8
 
 Wszystkie poniższe mają już definicje w `components/samsung_nasa/nasa/*.py`; wystarczy dodać wpis z `message: 0x…` lub `fsv: NNNN`. Opisy według instrukcji ([**M**](../MIM-E03EN.pdf), kolumna MIM-E03EN; domyślne · zakres). Nie były w logu 08.10.2026 – wartości nieznane.
 
-Stan z menu sterownika 05.12.2026 (**U**; wszystko poniżej to wartości fabryczne z kolumny MIM-E03EN): FSV 2011 = −10, 2012 = 15, 2021 = 40, 2022 = 25, 2031 = 50, 2032 = 35, 2041 = WL1, 2051 = 30, 2052 = 40, 2061 = 25, 2062 = 18, 2071 = 18, 2072 = 5, 2081 = WL1; FSV 4013 = 35. FSV 4041: wartość nieznana (właściciel potwierdza, że zawór mieszający jest zamontowany). Plan zmian: [`NASTAWY.md`](../NASTAWY.md).
+Stan z menu sterownika 05.12.2026 (**U**; wszystko poniżej to wartości fabryczne z kolumny MIM-E03EN): FSV 2011 = −10, 2012 = 15, 2021 = 40, 2022 = 25, 2031 = 50, 2032 = 35, 2041 = WL1, 2051 = 30, 2052 = 40, 2061 = 25, 2062 = 18, 2071 = 18, 2072 = 5, 2081 = WL1; FSV 4013 = 35. FSV 4041: wartość nieznana (właściciel potwierdza, że zawór mieszający jest zamontowany). Plan zmian (v3.1 po weryfikacji 05.12.2026, niewdrożony): [`NASTAWY.md`](../NASTAWY.md).
 
 | ID | FSV · typ | Co ustawia (domyślnie · zakres) |
 |---|---|---|
@@ -54,7 +54,7 @@ Stan z menu sterownika 05.12.2026 (**U**; wszystko poniżej to wartości fabrycz
 | `0x42EF`<br>IN | 3083 · number | Moc grzałki booster (3 · 1…6 kW) |
 | `0x409E`<br>IN | 4011 · select | Priorytet: 0 CWU, 1 ogrzewanie (tylko poniżej progu FSV 4012) (0) |
 | `0x426D`<br>IN | 4012 · number | Temperatura zewnętrzna, poniżej której priorytet ma ogrzewanie (0 · −15…20 °C) |
-| `0x426E`<br>IN | 4013 · number | Temperatura zewnętrzna wyłączająca ogrzewanie w cieple dni (35/45 · 10…35/45 °C) |
+| `0x426E`<br>IN | 4013 · number | Temperatura zewnętrzna wyłączająca ogrzewanie w cieple dni; działa w trybie Auto (instrukcja, s. 39 i 53) (35/45 · 10…35/45 °C) |
 | `0x409F`<br>IN | 4021 · select | Grzałka backup: 0 brak, 1 dwustopniowa, 2 jednostopniowa (0) |
 | `0x40A0`<br>IN | 4022 · select | Priorytet grzałek: 0 obie, 1 backup, 2 booster (0) |
 | `0x40A1`<br>IN | 4023 · switch | Kompensacja zimna: grzałka backup tylko poniżej progu FSV 4024 (Tak) |
@@ -93,7 +93,7 @@ Brak znanego komunikatu NASA w rejestrach komponentu (część ma wpis w liście
 | Ustawienie | Co robi | Uwagi |
 |---|---|---|
 | **FSV 4062 / 4063** | Zachowanie pompy/zaworu 2-drożnego strefy 1 / 2 przy *thermo OFF*: 0 pompa wyłączona · 1 włączona · **2 cykl 7 min wył. / 3 min wł. (domyślnie)** | Wyjaśnia, dlaczego po wyłączeniu stref pompa obiegowa „na chwilę" się załącza ([`zones.md`](zones.md)). |
-| **FSV 1061–1064** | Histereza thermo: woda grzanie · woda chłodzenie · pokój grzanie · pokój chłodzenie (domyślnie 0 · 1 · 0 · 1; zakres 0–7 °C) | Większa histereza = rzadsze starty sprężarki, większe wahania temperatury. |
+| **FSV 1061–1064** | Histereza thermo: woda grzanie · woda chłodzenie · pokój grzanie · pokój chłodzenie (domyślnie 0 · 1 · 0 · 1; zakres 0–7 °C) | Większa histereza = rzadsze starty sprężarki, większe wahania temperatury. Przykład z instrukcji (s. 25): cel wody grzewczej 55 °C → wyłączenie przy 57 °C, włączenie przy 55 °C − FSV 1061; chłodzenie: cel 7 °C → wyłączenie przy 7 °C, włączenie przy 7 °C + FSV 1062. Narzędzie przeciw taktowaniu sprężarki ([`NASTAWY.md`](../NASTAWY.md), sekcje 6.2 i 7). |
 | **FSV 4054** | Minimalne wyjście PWM pompy: 0 → 25 %, 1 → 35 %, 2 → 45 %, 3 → 55 % | Dopełnienie FSV 4051–4053 (`0x40C4`). |
 | **FSV 5031 / 5032 / 5033** | Instalacje A2A + A2W (klimatyzatory + hydro): maks. czas priorytetu A2A (30 min), min. czas bez priorytetu (5 min), priorytet 0 A2A / 1 CWU | Wiadomości `0x427D`, `0x427E`, `0x4107` są w liście kodów, ale nie w rejestrach komponentu. |
 | **FSV 6022** | Minimalny czas pracy po starcie jednostki zewnętrznej (5 · 5…30 min) | Ogranicza zbyt częste starty sprężarki. |
