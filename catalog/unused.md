@@ -31,6 +31,8 @@ Inne nieopisane komunikaty, które zmieniły się przy starcie sprężarki: `0x8
 
 Wszystkie poniższe mają już definicje w `components/samsung_nasa/nasa/*.py`; wystarczy dodać wpis z `message: 0x…` lub `fsv: NNNN`. Opisy według instrukcji ([**M**](../MIM-E03EN.pdf), kolumna MIM-E03EN; domyślne · zakres). Nie były w logu 08.10.2026 – wartości nieznane.
 
+Stan z menu sterownika 05.12.2026 (**U**; wszystko poniżej to wartości fabryczne z kolumny MIM-E03EN): FSV 2011 = −10, 2012 = 15, 2021 = 40, 2022 = 25, 2031 = 50, 2032 = 35, 2041 = WL1, 2051 = 30, 2052 = 40, 2061 = 25, 2062 = 18, 2071 = 18, 2072 = 5, 2081 = WL1; FSV 4013 = 35. FSV 4041: wartość nieznana (właściciel potwierdza, że zawór mieszający jest zamontowany). Plan zmian: [`NASTAWY.md`](../NASTAWY.md).
+
 | ID | FSV · typ | Co ustawia (domyślnie · zakres) |
 |---|---|---|
 | `0x4254`<br>IN | 2011 · number | Krzywa grzewcza: dolny punkt temperatury zewnętrznej (zimno) (−10 · −20…5 °C) |

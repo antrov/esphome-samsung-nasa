@@ -8,7 +8,7 @@ Rules (see AGENTS.md and catalog/README.md):
   * rows for messages that are no longer in the YAML (or entity names no longer
     in the YAML) are reported as stale;
   * a message must not be in the YAML and in catalog/unused.md at the same time;
-  * rows must have 6 columns and valid source tags (M P K L W).
+  * rows must have 6 columns and valid source tags (M P K L W V U).
 
 Usage:  python3 tools/check_catalog.py [path/to/config.yaml]
 Exit status: 0 = consistent, 1 = problems found. Standard library only.
@@ -21,7 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CATALOG = ROOT / "catalog"
 FSV_MAP = ROOT / "components" / "samsung_nasa" / "nasa" / "fsv.py"
-TAGS = {"M", "P", "K", "L", "W"}
+TAGS = {"M", "P", "K", "L", "W", "V", "U"}
 ID_ROW = re.compile(r"^\|\s*`(0x[0-9A-Fa-f]{4})`")
 
 

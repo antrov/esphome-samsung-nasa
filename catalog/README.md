@@ -17,6 +17,8 @@ Ten katalog opisuje **wszystko, co jest wystawione z pompy ciepła w `samsung_hv
 | [`fsv.md`](fsv.md) | Ustawienia serwisowe FSV wystawione w YAML (limity 10xx, termostaty 20xx, CWU 30xx, strefy 40xx, wyjazd 50xx) |
 | [`unused.md`](unused.md) | Czego **nie** ma w YAML: komunikaty widziane na magistrali, gotowe w komponencie FSV-y (kandydaci), ustawienia bez znanego komunikatu |
 
+Poza katalogiem: [`../NASTAWY.md`](../NASTAWY.md) – plan nastaw krzywej grzewczej, CWU i chłodzenia oraz ich historia (punkt wyjścia do kolejnych zmian).
+
 ## Jak czytać tabele
 
 Każdy wiersz = **jeden komunikat NASA** (jedno ID). Jeśli ten sam komunikat jest wystawiony jako kilka encji (np. `0x4067` jako sensor, binary_sensor i text_sensor), wszystkie encje są wymienione w jednym wierszu.
@@ -39,6 +41,8 @@ Każdy wiersz = **jeden komunikat NASA** (jedno ID). Jeśli ten sam komunikat je
 | **K** | Kod komponentu: rejestry w [`components/samsung_nasa/nasa/*.py`](../components/samsung_nasa/nasa) (skalowanie, zakresy, mapowania tekstów) | pewna co do tego, *co robi komponent* |
 | **L** | Obserwacja w logu ESPHome z 08.10.2026 (21:48–21:53, instalacja właściciela) | fakt, ale pojedyncza próbka z 5 minut |
 | **W** | Wnioskowanie / hipoteza – spójne z danymi, lecz niepotwierdzone dokumentacją | niska; do weryfikacji |
+| **V** | Instrukcja obsługi i montażu klimakonwektorów Purmo Vido S2 (wydanie 2021-11-01; plik dostarczył właściciel, nie ma go w repozytorium) | wysoka (producent) |
+| **U** | Informacja od właściciela instalacji: odczyt z menu sterownika, eksport historii z HA, potwierdzenie montażu (zawsze z datą) | pewna co do tego, *co jest ustawione*; nie potwierdza interpretacji |
 
 ### O wartościach „log"
 
