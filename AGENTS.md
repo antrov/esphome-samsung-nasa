@@ -31,8 +31,31 @@ Entity names determine Home Assistant `unique_id`s (see `MIGRATION.md`). Never r
 - Do not also add a registry entry on a feature branch: registry filters and YAML filters are concatenated, so a repeated `multiply: 0.1` would divide by 100 once the branch is merged.
 - Check with `esphome config samsung_hvac.yaml`: the log says "Auto configured" (registry) or "User configured" (YAML) per message, and the printed config shows the filters that will apply.
 
+## Experiment: room temperature sensors (plan v3.1 -> v3.2 / v4)
+
+The settings plan in `NASTAWY.md` (Polish; v3.1 was rolled out on 2026-12-05) is open-loop: the heat pump runs on the weather-compensation curve only and has no real room sensor (`Zone 1 room temperature` `0x4203` is a constant 20.0 and `Zone 2 room temperature` `0x42D4` is a water temperature, see `catalog/zones.md`; do not use either as a room temperature).
+
+From 2026-12-07 the owner is adding five room temperature sensors, assumed to be Home Assistant entities and not part of `samsung_hvac.yaml`:
+
+| ID | Room | Floor | Heating | Ventilation |
+|---|---|---|---|---|
+| `climate_02` | Kitchen | ground | underfloor | extract |
+| `climate_03` | Living Room | ground | underfloor | supply |
+| `climate_04` | Pantry | ground | none | extract |
+| `climate_05` | Bathroom | attic | fan coil, set point 22 C | - |
+| `climate_06` | Children bedroom | attic | fan coil, set point 22 C | - |
+
+Purpose and status: in plan v3.1 the sensors are **observation only**. They are meant to drive the settings in the next version, v3.2 or v4; neither the version nor the control rule is decided. The note `NASTAWY-CZUJNIKI.md` (Polish) holds the sensor details, how to read each one (the living-room sensor may sit in the supply air stream, the pantry is a diagnostic reference and not a control input), the candidate rules and the analysis protocol.
+
+Rules for agents:
+
+- Do not wire the sensors into control (no automation, no writes to `Heating Curve Shift` or FSV values) and do not change the values in `NASTAWY.md` section 5 on the strength of them, unless the owner explicitly asks for v3.2 / v4. Propose, do not apply.
+- When the owner provides data that includes these sensors, analyse it with section 6 of `NASTAWY-CZUJNIKI.md`, record the outcome in `NASTAWY.md` section 10, and update the sensor table in the note (offsets, mounting). Tag facts from the owner `U` and everything inferred `W`; never present a hypothesis as a measurement.
+- A v4-style change (new entities in `samsung_hvac.yaml`, e.g. writing FSV over NASA) is covered by the catalogue rule above: move the rows from `catalog/unused.md`, run `python3 tools/check_catalog.py`, and note it in `MIGRATION.md` where it applies.
+- Do not put Home Assistant URLs, tokens or IP addresses in the note or the catalogue.
+
 ## Other conventions
 
-- Owner-facing documentation (`MIGRATION.md`, `catalog/`) is in Polish; code, YAML comments and commit messages are in English.
+- Owner-facing documentation (`MIGRATION.md`, `NASTAWY.md`, `NASTAWY-CZUJNIKI.md`, `catalog/`) is in Polish; code, YAML comments and commit messages are in English.
 - Secrets live in `secrets.yaml` (git-ignored); never commit them.
 - The Samsung manual (`MIM-E03EN.pdf`) is the authoritative source for FSV semantics; `samsung_nasa_protocol.md` is a community-maintained, partly unverified list of NASA codes.

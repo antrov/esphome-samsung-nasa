@@ -17,7 +17,7 @@ Ten katalog opisuje **wszystko, co jest wystawione z pompy ciepła w `samsung_hv
 | [`fsv.md`](fsv.md) | Ustawienia serwisowe FSV wystawione w YAML (limity 10xx, termostaty 20xx, CWU 30xx, strefy 40xx, wyjazd 50xx) |
 | [`unused.md`](unused.md) | Czego **nie** ma w YAML: komunikaty widziane na magistrali, gotowe w komponencie FSV-y (kandydaci), ustawienia bez znanego komunikatu |
 
-Poza katalogiem: [`../NASTAWY.md`](../NASTAWY.md) – plan nastaw krzywej grzewczej, CWU i chłodzenia oraz ich historia (punkt wyjścia do kolejnych zmian).
+Poza katalogiem: [`../NASTAWY.md`](../NASTAWY.md) – plan nastaw krzywej grzewczej, CWU i chłodzenia oraz ich historia (punkt wyjścia do kolejnych zmian); [`../NASTAWY-CZUJNIKI.md`](../NASTAWY-CZUJNIKI.md) – eksperyment z czujnikami pokojowymi (v3.1 → v3.2 / v4).
 
 ## Jak czytać tabele
 

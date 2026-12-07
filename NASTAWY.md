@@ -1,6 +1,6 @@
 # Nastawy krzywej grzewczej, CWU i chłodzenia – plan i historia
 
-> **Status (05.12.2026): plan v3.1 wdrożony.** Właściciel zgłosił wprowadzenie całej tabeli z sekcji 5 (17 wartości), w tym przedłużenia krzywej na mróz i dezynfekcji 70 °C / 10 min. Wartości są zapisane według zgłoszenia, bez odczytu zwrotnego z magistrali. **Teraz:** przez 2–3 doby nic nie zmieniaj, sprawdź punkty z sekcji 5 („Po wdrożeniu") i 6.1, a obserwacje dopisz w sekcji 10. Zapis weryfikacji planu: sekcja 12.
+> **Status (05.12.2026): plan v3.1 wdrożony.** Właściciel zgłosił wprowadzenie całej tabeli z sekcji 5 (17 wartości), w tym przedłużenia krzywej na mróz i dezynfekcji 70 °C / 10 min. Wartości są zapisane według zgłoszenia, bez odczytu zwrotnego z magistrali. **Teraz:** przez 2–3 doby nic nie zmieniaj, sprawdź punkty z sekcji 5 („Po wdrożeniu") i 6.1, a obserwacje dopisz w sekcji 10. Zapis weryfikacji planu: sekcja 12. **07.12.2026:** do v3.1 dochodzi pięć czujników temperatury w pomieszczeniach (tylko pomiar, nastawy z sekcji 5 bez zmian); posłużą do regulacji nastaw w v3.2 lub v4, zob. [`NASTAWY-CZUJNIKI.md`](NASTAWY-CZUJNIKI.md).
 >
 > Dokument pełni dwie role: (1) **wpis do historii** nastaw instalacji (co było, co i dlaczego zmieniono, jakie wersje planu odrzucono), (2) **punkt wyjścia do kolejnych zmian** – sekcja 5 to jedyna aktualna tabela nastaw, sekcja 6 mówi, jak je dostrajać, sekcja 9 wylicza, czego nie wiemy, sekcja 10 jest dziennikiem zmian, a sekcja 12 zapisem weryfikacji.
 
@@ -177,7 +177,7 @@ Wdrożone 05.12.2026 według zgłoszenia właściciela [U]. Kolumna „Przed" to
 1. **Reset zasilania jednostki**, jeśli nie był zrobiony po zmianie FSV 3041: bez niego dezynfekcja może się nie uaktywnić (M s. 24).
 2. Odczytaj i zapisz FSV 4044–4046 (sekcja 10). Potwierdzone: FSV 4041 było 1, jest 2; FSV 4042 = 5 (przy FSV 4041 = 2 nieużywane, potrzebne tylko do cofnięcia).
 3. Sprawdź krzywą na żywo. Dla temperatury zewnętrznej T między −20 a +15 °C: `Water law target flow temperature` ≈ 33 − 0,4·T, a `Mixing valve temperature` w czasie grzania dąży do 29,7 − 0,31·T (sekcja 6.1).
-4. Przygotuj pomiary celów z sekcji 6.1: czujniki temperatury w pomieszczeniach, licznik startów sprężarki, czas pracy grzałki.
+4. Przygotuj pomiary celów z sekcji 6.1: czujniki temperatury w pomieszczeniach (od 07.12.2026 `climate_02…06`, opis i plan: [`NASTAWY-CZUJNIKI.md`](NASTAWY-CZUJNIKI.md)), licznik startów sprężarki, czas pracy grzałki.
 5. Przez 2–3 doby nic więcej nie zmieniaj; potem dopisz obserwacje w sekcji 10 i dostrajaj według sekcji 6.2.
 6. Pierwsza dezynfekcja: najbliższy piątek, 11.12.2026, 23:00. Sprawdź, czy `Warm water` doszło do 70 °C i czy nie ma błędu E919.
 7. Przed latem: nastawa wody strefy 2 w trybie Cool (17–18 °C, sekcja 7).
@@ -216,7 +216,7 @@ Wdrożone 05.12.2026 według zgłoszenia właściciela [U]. Kolumna „Przed" to
 
 | Cel | Co mierzyć | Czym | Oczekiwane |
 |---|---|---|---|
-| Stała temperatura | temperatura powietrza na parterze i na poddaszu | osobne czujniki pokojowe w HA; pompa ich nie ma (`Zone 1 room temperature` pokazuje stałe 20,0 °C, a `Zone 2 room temperature` temperaturę wody, [`catalog/zones.md`](catalog/zones.md)) | 22 °C ± 0,5 K; brak zależności od temperatury zewnętrznej |
+| Stała temperatura | temperatura powietrza na parterze i na poddaszu | osobne czujniki pokojowe w HA (od 07.12.2026 `climate_02…06`, [`NASTAWY-CZUJNIKI.md`](NASTAWY-CZUJNIKI.md)); pompa ich nie ma (`Zone 1 room temperature` pokazuje stałe 20,0 °C, a `Zone 2 room temperature` temperaturę wody, [`catalog/zones.md`](catalog/zones.md)) | 22 °C ± 0,5 K; brak zależności od temperatury zewnętrznej |
 | Koszt | zużycie energii na dobę i COP dobowy | `Outdoor Cumulative Energy` (`0x8414`), `Heat pump produced energy (total)` (`0x4427`); COP liczony w HA | przy tej samej temperaturze zewnętrznej mniej niż przed zmianą. Szacunek: zasilanie niższe o ok. 7 K to rząd 13–19 % mniej energii na ogrzewanie (2–3 % na 1 K) [W]. Punkt odniesienia: COP od instalacji ok. 2,83 (08.10.2026, [`catalog/energy-diagnostics.md`](catalog/energy-diagnostics.md)) |
 | Koszt | czas pracy grzałek | `Booster Heater` (`0x4087`), `Backup Heater` (`0x406C`) | grzałka booster: zero poza oknem dezynfekcji; 03–04.12.2026 pracowała ok. 11,5 h, czyli 23–35 kWh przy grzałce 2–3 kW [W, moc grzałki nieznana] |
 | Żywotność | liczba startów sprężarki na dobę i długość cyklu | `Compressor Running` (`0x8010`) i czujnik `history_stats` w HA (niżej) | brak taktowania: cykl grzania co najmniej 10–15 min, nie więcej niż ok. 3 starty na godzinę [W: reguła ogólna dla sprężarek, nie dane Samsunga]. Zapisz stan sprzed zmiany, żeby było z czym porównać |
@@ -262,6 +262,8 @@ Zmieniaj **jedną rzecz naraz**, obserwuj co najmniej 2 doby przy podobnej tempe
 
 ### 6.3 Korekta przesunięcia temperaturą pokojową (propozycja, niewdrożona) [W]
 
+> **07.12.2026:** czujniki są (pięć, w v3.1 tylko pomiar), a regulacja ma trafić do v3.2 lub v4. Które pomieszczenia wchodzą do średniej (propozycja: kuchnia i salon, bez spiżarni), jak sprawdzić czujniki i kiedy zapada decyzja: [`NASTAWY-CZUJNIKI.md`](NASTAWY-CZUJNIKI.md) (wariant A). Reguła poniżej jest punktem wyjścia, nie zatwierdzoną nastawą.
+
 Krzywa pogodowa nie widzi słońca, wiatru, gości ani błędów własnej kalibracji, a parter nie ma żadnej regulacji pokojowej. Stałą temperaturę bez ręcznych poprawek da dopiero powolne sprzężenie zwrotne od temperatury w domu. Zamiast termostatu włącz/wyłącz (gorszy dla COP i żywotności, sekcja 2.2) proponowana jest automatyzacja w HA, która lekko przesuwa krzywę:
 
 - **Wejście:** czujnik temperatury w reprezentatywnym pomieszczeniu parteru (średnia z 6 h).
@@ -281,7 +283,7 @@ Krzywa pogodowa nie widzi słońca, wiatru, gości ani błędów własnej kalibr
 - **Do Cool:** temperatura poddasza powyżej 25,5 °C przez 30 min i `Outdoor temperature` powyżej 18 °C. Jednocześnie wyłącz `Zone 1 heating On/Off control` (podłogówki nie wolno chłodzić poniżej 16 °C, M s. 27).
 - **Z powrotem do Auto:** średnia dobowa temperatura zewnętrzna poniżej 15 °C przez dwa dni z rzędu. Włącz strefę 1.
 - **Histereza:** nie zmieniaj trybu częściej niż raz na dobę.
-- **Czujnik:** potrzebny czujnik temperatury poddasza w HA. `Zone 2 room temperature` (`0x42D4`) pokazuje w tej instalacji temperaturę wody, nie pokoju ([`catalog/zones.md`](catalog/zones.md)).
+- **Czujnik:** potrzebny czujnik temperatury poddasza w HA (od 07.12.2026 są `climate_05` i `climate_06`; wariant C w [`NASTAWY-CZUJNIKI.md`](NASTAWY-CZUJNIKI.md)). `Zone 2 room temperature` (`0x42D4`) pokazuje w tej instalacji temperaturę wody, nie pokoju ([`catalog/zones.md`](catalog/zones.md)).
 
 **Jaka woda w trybie Cool (poprawka z weryfikacji 05.12.2026).** Według instrukcji (M s. 8) przy odniesieniu „Water Outlet" krzywa (Water Law) działa w trybie Auto, a w trybach Cool i Heat obowiązuje **stała nastawa wody**. W trybie Cool temperaturę zasilania wyznacza więc `Zone 2 Water Outlet Target Temperature` (`0x42D7`) w granicach FSV 1012…1011, a nie krzywa chłodzenia FSV 2051–2072. Instrukcja nie mówi, kiedy krzywa chłodzenia jest używana (tryb Auto opisuje jako tryb ogrzewania, M s. 6). Poprzednia wersja tej sekcji zakładała, że FSV 2072 = 12 da 15 °C wody przy 35 °C na zewnątrz; instrukcja tego nie potwierdza. Do sprawdzenia latem: w trybie Cool porównaj `Requested flow temperature` (`0x4202`) z nastawą `0x42D7` [W].
 
@@ -333,7 +335,7 @@ Przykład wpisu (format jak istniejące FSV w `number:`):
 | # | Co | Dlaczego ważne | Jak potwierdzić |
 |---|---|---|---|
 | 1 | Wartości FSV 4044–4046 i to, czy zawór mieszający dochodzi do celu | FSV 4041 (1 → 2) i FSV 4042 (5) są znane. Przed wdrożeniem podłogówka była ok. 5 K poniżej celu zaworu (sekcja 3.3, punkt 5), więc trzeba sprawdzić, czy zawór nadąża; FSV 4044–4046 decydują o szybkości regulacji | Po wdrożeniu `Mixing valve temperature` w czasie grzania powinna dochodzić do 29,7 − 0,31·T; jeśli stale jest niżej, odczytaj FSV 4044–4046 i sprawdź zawór |
-| 2 | **Gdzie** jest za ciepło (parter / poddasze) i przy jakiej temp. zewn. | Rozstrzyga, który koniec krzywej poprawiać | Obserwacja po wdrożeniu, sekcja 6.2 |
+| 2 | **Gdzie** jest za ciepło (parter / poddasze) i przy jakiej temp. zewn. | Rozstrzyga, który koniec krzywej poprawiać | Obserwacja po wdrożeniu, sekcja 6.2; od 07.12.2026 z czujników `climate_02…06` ([`NASTAWY-CZUJNIKI.md`](NASTAWY-CZUJNIKI.md), sekcja 6) |
 | 3 | Podział mocy 55,5 % / 44,5 % | Wpływa na wymagania poddasza | Rozstaw rur i powierzchnie z projektu |
 | 4 | Rodzaj posadzki i rozstaw rur podłogówki | Zmienia potrzebną temperaturę parteru o 2–3 K | Projekt instalacji |
 | 5 | Liczba klimakonwektorów i moc VS 13 przy niskich temperaturach | Margines w mrozie; model liczy poddasze jak jedno urządzenie 2,4 kW (szacunek) | Policz urządzenia; katalog techniczny Purmo 07/2022 (nie był dostępny, przy weryfikacji 05.12.2026 strony Purmo były zablokowane w środowisku sesji) |
@@ -348,6 +350,7 @@ Przykład wpisu (format jak istniejące FSV w `number:`):
 | 14 | Czy sterownik tej jednostki ma FSV 1061–1064 i 6022 | Narzędzia przeciw taktowaniu (sekcja 6.2, 7) | Menu serwisowe sterownika |
 | 15 | Minimalna moc sprężarki | Od niej zależy, od jakiej temperatury zewnętrznej pompa musi taktować. Z logu 08.10.2026: 16 Hz przy rozruchu i ok. 4 kW przy 55 Hz, czyli rząd 1,2 kW [W], tyle co potrzeba domu przy ok. +9 °C | `Compressor current frequency` (`0x8238`) i `0x4426` w łagodną pogodę |
 | 16 | Dane klimakonwektorów oznaczone V (progi 30/20 °C, DIP B, 1,46 l) | Instrukcji Purmo nie ma w repozytorium, więc weryfikacja 05.12.2026 ich nie sprawdziła | Plik właściciela |
+| 17 | Wiarygodność czujników pokojowych `climate_02…06`: offsety, wpływ nawiewu na `climate_03`, położenie względem klimakonwektorów | Regulacja na błędnym pomiarze byłaby gorsza niż brak regulacji | Noc, wyrównany dom; testy z sekcji 4.2 [`NASTAWY-CZUJNIKI.md`](NASTAWY-CZUJNIKI.md) |
 
 ## 10. Historia zmian
 
@@ -360,6 +363,7 @@ Przykład wpisu (format jak istniejące FSV w `number:`):
 | 05.12.2026 | plan v3 – **zastąpiony przez v3.1** | #2011 = −10, #2021 = 33, #2031 = 37, #2032 = 27; reszta jak w sekcji 5 | Kalibracja na dwóch punktach: dawna ok. 33 °C działała, obecna ok. 40 °C przy −1 °C jest za ciepła. Model fizyczny jest spójny z kalibracją (33,7 °C przy 0 °C) |
 | 05.12.2026 | plan v3.1 (weryfikacja v3) | #2011 −10 → −20, #2021 33 → 36, #2031 37 → 41 (te same proste, przedłużone na mróz). Bez zmiany wartości: poprawione uzasadnienia FSV 1031, 1051, 3021, 2072 i opis chłodzenia; dopisane pomiary celów (6.1), korekta przesunięcia (6.3), koszt dezynfekcji | Sprawdzenie planu z instrukcją, kodem komponentu i celami: stała temperatura, minimalny koszt, żywotność pompy. Szczegóły: sekcja 12 |
 | 05.12.2026 | wdrożenie v3.1 – **obecny stan** | Cała tabela z sekcji 5 (17 wartości), łącznie z FSV 1051 = 55 i FSV 2072 = 12; dezynfekcja włączona z parametrami domyślnymi 70 °C / 10 min. FSV 4041: 1 → 2 (potwierdzone przez właściciela); FSV 4042 = 5 bez zmiany (odczytane). Według zgłoszenia właściciela, bez odczytu zwrotnego z magistrali [U] | Obserwacje: brak (wpis w dniu wdrożenia) |
+| 07.12.2026 | v3.1 + czujniki pokojowe (eksperyment) | Dodano pięć czujników temperatury `climate_02…06` (parter: kuchnia, salon, spiżarnia; poddasze: łazienka, pokój dziecięcy). **Nastawy z sekcji 5 bez zmian**; w v3.1 czujniki tylko mierzą. Regulacja w v3.2 lub v4, wariant i wersja nie wybrane [U] | Cel „stała temperatura” był niemierzalny (sekcja 12.3), a sekcje 6.3 i 7 czekały na czujniki. Plan, zasady odczytu i protokół analizy: [`NASTAWY-CZUJNIKI.md`](NASTAWY-CZUJNIKI.md) |
 | _wypełnij_ | obserwacje po 2–3 dobach | – | `0x427F` i `0x428C` wobec krzywej przy bieżącej temp. zewn. = ?; temperatura parteru / poddasza = ?; gdzie za ciepło / za zimno; czas pracy grzałki booster; liczba startów sprężarki na dobę; czy `0x428C` dochodzi do WL1; FSV 4044–4046 = ? |
 
 **Szablon kolejnych wpisów:** data · co zmieniono (rejestr, wartość stara → nowa) · powód (objaw, temperatura zewnętrzna) · obserwacja po 2–3 dobach · decyzja (zostaje / cofnięte).
@@ -416,7 +420,7 @@ Plan v3 sprawdzono pod kątem trzech celów właściciela: **stała temperatura*
 
 1. **Krzywa na mróz:** v3.1 (FSV 2011 = −20, 2021 = 36, 2031 = 41) czy v3 (−10, 33, 37 i ręczne przesunięcie w mrozie). Zalecenie: v3.1. **Decyzja 05.12.2026: v3.1, wdrożone.**
 2. **Dezynfekcja:** wyłączona (0 kWh, ryzyko legionelli przy 45–50 °C z cyrkulacją), 70 °C / 10 min (ok. 5–7 kWh na tydzień) albo 60 °C / 60 min (ok. 2–3,5 kWh na tydzień). Zalecenie: włączyć; wybór wariantu to kompromis kosztu i pewności. **Decyzja 05.12.2026: włączona, 70 °C / 10 min.**
-3. **Czujniki pokojowe i korekta przesunięcia (6.3):** bez nich cel „stała temperatura" zależy wyłącznie od trafności krzywej. Zalecenie: najpierw same czujniki i obserwacja, automatyzacja po 2–3 tygodniach danych. **Decyzja: otwarta.**
+3. **Czujniki pokojowe i korekta przesunięcia (6.3):** bez nich cel „stała temperatura" zależy wyłącznie od trafności krzywej. Zalecenie: najpierw same czujniki i obserwacja, automatyzacja po 2–3 tygodniach danych. **Decyzja 07.12.2026: czujniki dodane w v3.1 (tylko pomiar), automatyka w v3.2 lub v4 po zebraniu danych; wariant otwarty** ([`NASTAWY-CZUJNIKI.md`](NASTAWY-CZUJNIKI.md)).
 
 ## Załącznik A. Skrypt obliczeniowy
 
