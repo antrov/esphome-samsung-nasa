@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Symulator krzywej grzewczej – Samsung EHS</title>
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f9f9f9; --surface: #ffffff;
+    --ink: #191919; --ink2: #666666;
+    --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10);
+    --s1: #257de0; --s2: #f47230;
+    --wash: rgba(11,11,11,0.045);
+    --warn: #f18a59; --good-text: #006c10;
+    --focus: #257de0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --page: #0b0b0b; --surface: #191919;
+      --ink: #efefef; --ink2: #9c9c9c;
+      --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+      --s1: #338ced; --s2: #e76624;
+      --wash: rgba(255,255,255,0.05);
+      --warn: #f18a59; --good-text: #53c556;
+      --focus: #338ced;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink);
+    font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 20px 16px 40px; }
+  h1 { font-size: 22px; margin: 0 0 4px; font-weight: 600; }
+  .sub { margin: 0 0 16px; color: var(--ink2); max-width: 80ch; }
+  h2 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em;
+    color: var(--ink2); margin: 0 0 8px; display: flex; align-items: center; gap: 8px; }
+
+  /* single filter row above the content */
+  .filters { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center;
+    padding: 10px 14px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; margin-bottom: 14px; }
+  .filters .grp { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
+  .filters .lbl { color: var(--ink2); font-size: 12px; }
+  .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .seg button { appearance: none; border: 0; background: transparent; color: var(--ink);
+    font: inherit; padding: 6px 12px; cursor: pointer; border-right: 1px solid var(--border); }
+  .seg button:last-child { border-right: 0; }
+  .seg button:hover { background: var(--wash); }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); font-weight: 600; }
+  button:focus-visible, select:focus-visible, input:focus-visible, svg:focus-visible {
+    outline: 2px solid var(--focus); outline-offset: 2px; }
+  select, .btn { font: inherit; color: var(--ink); background: var(--surface);
+    border: 1px solid var(--border); border-radius: 8px; padding: 5px 8px; }
+  .btn { cursor: pointer; padding: 6px 12px; }
+  .btn:hover { background: var(--wash); }
+  label.chk { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+
+  .grid { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 14px; align-items: start;
+    grid-template-areas: "controls chart" "controls notes"; grid-template-rows: auto 1fr; }
+  #controls { grid-area: controls; } #chartPanel { grid-area: chart; min-width: 0; } #notesPanel { grid-area: notes; }
+  @media (max-width: 900px) {
+    .grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "chart" "controls" "notes"; grid-template-rows: none; }
+    #chartPanel { position: sticky; top: 0; z-index: 20; padding: 8px 10px; box-shadow: 0 6px 14px -8px rgba(0,0,0,.25); }
+    .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 6px !important; margin-bottom: 6px !important; }
+    .tile { padding: 6px 8px !important; }
+    .tile .tv { font-size: 18px !important; }
+    .tile .ts { display: none; }
+    .tile .tl { font-size: 11px !important; }
+    .legend { font-size: 11px !important; gap: 2px 10px !important; }
+  }
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+
+  /* controls */
+  .cgroup { margin-bottom: 14px; }
+  .cgroup:last-child { margin-bottom: 0; }
+  .key { width: 14px; height: 0; border-top: 3px solid; border-radius: 2px; display: inline-block; }
+  .ctl { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; margin-bottom: 8px; }
+  .ctl label { font-size: 13px; }
+  .ctl .fsv { display: inline-block; font-size: 11px; color: var(--ink2); border: 1px solid var(--border);
+    border-radius: 4px; padding: 0 5px; margin-right: 6px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ctl output { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+  .ctl input[type=range] { grid-column: 1 / -1; width: 100%; margin: 4px 0 0; accent-color: var(--ink); }
+  .ctl.off { opacity: .45; }
+  .ctl.hl label, .ctl:hover label { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--axis); }
+  .hint { color: var(--ink2); font-size: 12px; margin: 4px 0 0; }
+
+  /* tiles */
+  .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+  @media (max-width: 640px) { .tiles { grid-template-columns: 1fr; } }
+  .tile { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; min-width: 0; }
+  .tile .tl { color: var(--ink2); font-size: 12px; display: flex; align-items: center; gap: 6px; }
+  .tile .tv { font-size: 28px; font-weight: 600; line-height: 1.15; margin: 2px 0; font-variant-numeric: normal; }
+  .tile .ts { color: var(--ink2); font-size: 12px; min-height: 17px; }
+  .tile input[type=range] { width: 100%; margin: 4px 0 0; accent-color: var(--ink); }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 6px; color: var(--ink2); font-size: 12px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { display: inline-block; width: 20px; height: 0; border-top: 2px solid; }
+  .legend i.dash { border-top-style: dashed; }
+  .legend i.pale { opacity: .4; border-top-width: 3px; }
+
+  .chartbox { position: relative; }
+  .chartbox svg { display: block; width: 100%; }
+  svg text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .hit { position: absolute; touch-action: pan-y; cursor: crosshair; }
+  .tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--border);
+    box-shadow: 0 4px 16px rgba(0,0,0,.14); border-radius: 8px; padding: 8px 10px; font-size: 12px; min-width: 190px; z-index: 5; }
+  .tip .th { color: var(--ink2); margin-bottom: 4px; }
+  .tip .tr { display: grid; grid-template-columns: 18px auto 1fr; gap: 6px; align-items: center; padding: 1px 0; }
+  .tip .tr b { font-size: 13px; font-variant-numeric: tabular-nums; }
+  .tip .tr span.n { color: var(--ink2); }
+  .tip .tr i { display: block; border-top: 2px solid; }
+  .tip .tr i.dash { border-top-style: dashed; }
+  .tip .tr i.pale { opacity: .4; border-top-width: 3px; }
+
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  th, td { text-align: right; padding: 5px 10px; border-bottom: 1px solid var(--grid); }
+  th:first-child, td:first-child { text-align: left; }
+  th { font-weight: 600; color: var(--ink2); font-size: 12px; vertical-align: bottom; }
+  .tablewrap { overflow-x: auto; }
+
+  .insights { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+  .insights li { display: grid; grid-template-columns: 20px 1fr; gap: 6px; }
+  .insights .ic { font-weight: 700; text-align: center; }
+  .insights li.warn .ic { color: var(--warn); }
+  .insights li.info .ic { color: var(--ink2); }
+  .insights li.ok .ic { color: var(--good-text); }
+
+  details.how { margin-top: 14px; }
+  details.how summary { cursor: pointer; font-weight: 600; }
+  details.how .body { color: var(--ink); max-width: 90ch; }
+  details.how ul { padding-left: 18px; margin: 6px 0; }
+  .srcs { margin-top: 16px; color: var(--ink2); font-size: 12px; max-width: 110ch; }
+  code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Symulator krzywej grzewczej (Water Law)</h1>
+  <p class="sub">Samsung EHS · FSV 2011–2032. Przesuń suwaki ustawień serwisowych i zobacz, jaką temperaturę wody pompa zada przy danej temperaturze na zewnątrz. Niczego nie zapisuje do pompy – to tylko symulacja.</p>
+
+  <div class="filters" id="filters">
+    <div class="grp"><span class="lbl">Zestaw nastaw</span>
+      <div class="seg" id="presets" role="group" aria-label="Zestaw nastaw"></div></div>
+    <div class="grp"><span class="lbl">Porównaj z</span>
+      <select id="compare" aria-label="Porównaj z"></select></div>
+    <div class="grp">
+      <label class="chk"><input type="checkbox" id="showModel" checked> szacunek zapotrzebowania domu</label>
+      <label class="chk"><input type="checkbox" id="show30" checked> próg wentylatorów Vido 30 °C</label>
+      <label class="chk"><input type="checkbox" id="showLimits"> limity FSV 1031/1032</label>
+    </div>
+    <div class="grp" id="floorGrp"><span class="lbl">Posadzka (model)</span>
+      <select id="floorType" aria-label="Posadzka"><option value="wood">drewno</option><option value="tile">płytki</option></select></div>
+    <div class="grp" style="margin-left:auto"><div class="seg" role="group" aria-label="Widok">
+      <button id="vChart" aria-pressed="true">Wykres</button><button id="vTable" aria-pressed="false">Tabela</button></div></div>
+  </div>
+
+  <div class="grid">
+    <section class="panel" id="controls" aria-label="Ustawienia FSV"></section>
+
+    <section class="panel" id="chartPanel" aria-label="Wykres">
+      <div class="tiles">
+        <div class="tile">
+          <div class="tl">Temperatura zewnętrzna</div>
+          <div class="tv" id="tOut">0 °C</div>
+          <input type="range" id="probe" min="-25" max="25" step="0.5" value="0" aria-label="Temperatura zewnętrzna">
+        </div>
+        <div class="tile">
+          <div class="tl"><span class="key" style="border-color:var(--s1)"></span>Zasilanie pompy (WL2)</div>
+          <div class="tv" id="tWl2">–</div>
+          <div class="ts" id="tWl2s"></div>
+        </div>
+        <div class="tile">
+          <div class="tl"><span class="key" style="border-color:var(--s2)"></span><span id="tFloorL">Podłogówka</span></div>
+          <div class="tv" id="tFloor">–</div>
+          <div class="ts" id="tFloorS"></div>
+        </div>
+      </div>
+      <div class="legend" id="legend"></div>
+      <div class="chartbox" id="chartbox"></div>
+      <div class="tablewrap" id="tablebox" hidden></div>
+    </section>
+    <section class="panel" id="notesPanel" aria-label="Wnioski z krzywej">
+      <h2>Co wynika z tej krzywej</h2>
+      <ul class="insights" id="insights"></ul>
+    </section>
+  </div>
+
+  <details class="how"><summary>Jak działa krzywa grzewcza i jak czytać wykres</summary>
+    <div class="body">
+      <ul>
+        <li>Pompa nie dostaje temperatury „na sztywno”. Co chwilę bierze temperaturę na zewnątrz i odczytuje z krzywej, jak ciepłą wodę ma wysłać do obiegu. Im zimniej na dworze, tym cieplejsza woda.</li>
+        <li>Krzywa to <b>dwa punkty</b>: zimny (FSV 2011 = temperatura zewnętrzna, FSV 2021/2031 = woda) i ciepły (FSV 2012 i FSV 2022/2032). Między nimi woda zmienia się liniowo. Poza punktami krzywa jest płaska.</li>
+        <li><b>WL2</b> (FSV 2031/2032) to krzywa klimakonwektorów. Przy dwóch strefach wyznacza temperaturę zasilania całej pompy. <b>WL1</b> (FSV 2021/2022) to krzywa podłogówki, realizowana przez zawór mieszający, który może wodę tylko schłodzić względem zasilania.</li>
+        <li><b>Przesunięcie</b> (<code>0x4248</code>) podnosi lub obniża cały przebieg o stałą wartość, bez zmiany nachylenia.</li>
+        <li>Powyżej temperatury z FSV 4013 w trybie Auto grzanie jest wyłączone, a w symulatorze krzywa się urywa i pojawia się szare tło.</li>
+        <li>Przerywane linie to <b>szacunek, ile wody dom naprawdę potrzebuje</b> (model z <code>NASTAWY.md</code>, sekcja 4). Dobra krzywa leży na nim albo tuż nad nim. Krzywa wyraźnie nad przerywaną daje przegrzewanie i gorsze COP, a wyraźnie pod nią – niedogrzanie.</li>
+        <li>Najedź myszą lub przeciągnij palcem po wykresie albo użyj suwaka temperatury zewnętrznej. Wartości są w kafelkach nad wykresem i w widoku <i>Tabela</i>.</li>
+      </ul>
+    </div>
+  </details>
+
+  <div class="srcs">
+    <b>Co jest pewne, a co założone.</b>
+    Punkty krzywej i ich zakresy: instrukcja MIM-E03EN s. 26–27 (<b>M</b>). Zawór mieszający: tryb 1 = zasilanie − FSV 4042, tryb 2 = krzywa WL1 (<b>M</b>, s. 40). Wyłączanie grzania FSV 4013 w trybie Auto: <b>M</b>, s. 39 i 53. Próg 30 °C wentylatorów Vido S2: instrukcja Purmo, s. 25 (<b>V</b>).
+    <b>Założenia do potwierdzenia (W):</b> krzywa jest płaska poza punktami; przesunięcie działa na obie krzywe; limity FSV 1031/1032 tylko rysuję i nie przycinam nimi krzywej, bo instrukcja nie mówi, czy ją przycinają. Sprawdź to na żywo w encji <code>Water law target flow temperature</code> (<code>0x427F</code>). Model zapotrzebowania (przerywane): dom 4 kW przy −20 °C, podział stref i moc klimakonwektora to szacunki z <code>NASTAWY.md</code>, sekcja 4 (<b>W</b>), a nie pomiary.
+    Chłodzenie pominięto: w trybie Cool obowiązuje stała nastawa wody, a nie krzywa (<b>M</b>, s. 8).
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const NS = 'http://www.w3.org/2000/svg';
+  const XMIN = -25, XMAX = 25;
+  const $ = (s) => document.querySelector(s);
+  const el = (tag, attrs, parent) => {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  };
+  const div = (cls, parent, text) => {
+    const d = document.createElement('div'); if (cls) d.className = cls;
+    if (text != null) d.textContent = text; if (parent) parent.appendChild(d); return d;
+  };
+  const fmt = (v, d = 1) => {
+    if (Math.abs(v) < 0.5 * Math.pow(10, -d)) v = 0;
+    return v.toFixed(d).replace('.', ',').replace('-', '−');
+  };
+  const fmtS = (v, d = 1) => (v > 0 ? '+' : '') + fmt(v, d);   // signed
+  const deg = (v, d = 1) => fmt(v, d) + ' °C';
+
+  /* ---------- presets (values from NASTAWY.md / catalog) ---------- */
+  const PRESETS = {
+    v31:     { name: 'Plan v3.1 (wdrożony)',  long: 'plan v3.1 (wdrożony 05.12.2026)',
+               t1: -20, t2: 15, wl1c: 36, wl1w: 25, wl2c: 41, wl2w: 27, shift: 0,  valve: 2, dT: 5,  cut: 18, lmax: 45, lmin: 25 },
+    before:  { name: 'Przed 05.12 (−4)',       long: 'przed 05.12.2026 (fabryczne, −4)',
+               t1: -10, t2: 15, wl1c: 40, wl1w: 25, wl2c: 50, wl2w: 35, shift: -4, valve: 1, dT: 5,  cut: 35, lmax: 65, lmin: 25 },
+    v3:      { name: 'Plan v3',                long: 'plan v3 (płaska poniżej −10 °C)',
+               t1: -10, t2: 15, wl1c: 33, wl1w: 25, wl2c: 37, wl2w: 27, shift: 0,  valve: 2, dT: 5,  cut: 18, lmax: 45, lmin: 25 },
+    factory: { name: 'Fabryczne',              long: 'ustawienia fabryczne (bez przesunięcia)',
+               t1: -10, t2: 15, wl1c: 40, wl1w: 25, wl2c: 50, wl2w: 35, shift: 0,  valve: 2, dT: 10, cut: 35, lmax: 65, lmin: 25 }
+  };
+  const ORDER = ['v31', 'before', 'v3', 'factory'];
+  const state = Object.assign({}, PRESETS.v31, {
+    preset: 'v31', probe: 0, compare: 'before', showModel: true, show30: true, showLimits: false,
+    floor: 'wood', view: 'chart', hl: null
+  });
+
+  /* ---------- model of the heating curve ---------- */
+  const wl = (t, tc, vc, tw, vw) => t <= tc ? vc : t >= tw ? vw : vc + (vw - vc) * (t - tc) / (tw - tc);
+  const curves = (s, t) => {
+    const wl2 = wl(t, s.t1, s.wl2c, s.t2, s.wl2w) + s.shift;
+    const floor = s.valve === 2 ? wl(t, s.t1, s.wl1c, s.t2, s.wl1w) + s.shift : wl2 - s.dT;
+    return { wl2, floor };
+  };
+  const off = (s, t) => t > s.cut;
+
+  // house demand model, NASTAWY.md section 4 (W): estimate, not a measurement
+  const MODEL = { H: 4000 / 43, share: 0.445, A: 55, K: { wood: 3.8, tile: 5.5 }, Tin: 22, Qfcu: 2400, dTfcu: 20 };
+  const need = (t, floorType) => {
+    const Q = Math.max(0, MODEL.H * (MODEL.Tin - t));
+    const Qa = Q * MODEL.share, Qp = Q - Qa;
+    return {
+      floor: MODEL.Tin + Qp / (MODEL.A * MODEL.K[floorType]) + 2,
+      wl2: MODEL.Tin + MODEL.dTfcu * Math.pow(Qa / MODEL.Qfcu, 1 / 1.25) + 2.5
+    };
+  };
+  const MODEL_MIN = -20, MODEL_MAX = 15;
+
+  /* ---------- controls ---------- */
+  const GROUPS = [
+    { title: 'Zakres temperatur zewnętrznych', items: [
+      { id: 't1', fsv: 'FSV 2011', label: 'Punkt zimny – temp. zewnętrzna', min: -20, max: 5, step: 1, sign: true },
+      { id: 't2', fsv: 'FSV 2012', label: 'Punkt ciepły – temp. zewnętrzna', min: 10, max: 20, step: 1, sign: true } ] },
+    { title: 'WL2 · klimakonwektory (zasilanie pompy)', color: 'var(--s1)', items: [
+      { id: 'wl2c', fsv: 'FSV 2031', label: 'Woda przy punkcie zimnym', min: 17, max: 65, step: 1 },
+      { id: 'wl2w', fsv: 'FSV 2032', label: 'Woda przy punkcie ciepłym', min: 17, max: 65, step: 1 } ] },
+    { title: 'WL1 · podłogówka (zawór mieszający)', color: 'var(--s2)', items: [
+      { id: 'wl1c', fsv: 'FSV 2021', label: 'Woda przy punkcie zimnym', min: 17, max: 65, step: 1, wl1: true },
+      { id: 'wl1w', fsv: 'FSV 2022', label: 'Woda przy punkcie ciepłym', min: 17, max: 65, step: 1, wl1: true } ] },
+    { title: 'Przesunięcie i wyłączanie grzania', items: [
+      { id: 'shift', fsv: '0x4248', label: 'Przesunięcie krzywej', min: -5, max: 5, step: 0.5, sign: true },
+      { id: 'cut', fsv: 'FSV 4013', label: 'Grzanie wyłączone powyżej (tryb Auto)', min: 10, max: 35, step: 1 } ] },
+    { title: 'Zawór mieszający', items: [
+      { id: 'valve', select: true },
+      { id: 'dT', fsv: 'FSV 4042', label: 'Różnica ΔT (tylko przy 4041 = 1)', min: 5, max: 15, step: 1, dt: true } ] },
+    { title: 'Limity nastawy wody', items: [
+      { id: 'lmax', fsv: 'FSV 1031', label: 'Woda grzewcza – maksimum', min: 37, max: 65, step: 1 },
+      { id: 'lmin', fsv: 'FSV 1032', label: 'Woda grzewcza – minimum', min: 15, max: 37, step: 1 } ] }
+  ];
+  const ITEMS = {};
+  const ctlNodes = {};
+
+  function buildControls() {
+    const root = $('#controls');
+    for (const g of GROUPS) {
+      const box = div('cgroup', root);
+      const h = document.createElement('h2');
+      if (g.color) { const k = document.createElement('span'); k.className = 'key'; k.style.borderColor = g.color; h.appendChild(k); }
+      h.appendChild(document.createTextNode(g.title));
+      box.appendChild(h);
+      for (const it of g.items) {
+        ITEMS[it.id] = it;
+        const row = div('ctl', box);
+        const lab = document.createElement('label'); lab.htmlFor = 'in-' + it.id; row.appendChild(lab);
+        if (it.select) {
+          const f = document.createElement('span'); f.className = 'fsv'; f.textContent = 'FSV 4041'; lab.appendChild(f);
+          lab.appendChild(document.createTextNode('Jak sterować podłogówką'));
+          const sel = document.createElement('select'); sel.id = 'in-valve'; sel.style.gridColumn = '1 / -1'; sel.style.marginTop = '4px';
+          [['2', '2 · wg własnej krzywej WL1'], ['1', '1 · zasilanie minus ΔT (FSV 4042)']].forEach(([v, t]) => {
+            const o = document.createElement('option'); o.value = v; o.textContent = t; sel.appendChild(o); });
+          sel.addEventListener('change', () => { state.valve = +sel.value; touched(); });
+          row.appendChild(sel); ctlNodes.valve = { row, input: sel };
+          continue;
+        }
+        const f = document.createElement('span'); f.className = 'fsv'; f.textContent = it.fsv; lab.appendChild(f);
+        lab.appendChild(document.createTextNode(it.label));
+        const out = document.createElement('output'); out.htmlFor = 'in-' + it.id; row.appendChild(out);
+        const inp = document.createElement('input');
+        Object.assign(inp, { type: 'range', id: 'in-' + it.id, min: it.min, max: it.max, step: it.step });
+        inp.addEventListener('input', () => { state[it.id] = parseFloat(inp.value); touched(); });
+        const hl = (on) => { state.hl = on ? it.id : null; row.classList.toggle('hl', on); draw(); };
+        inp.addEventListener('focus', () => hl(true)); inp.addEventListener('blur', () => hl(false));
+        row.addEventListener('pointerenter', () => hl(true)); row.addEventListener('pointerleave', () => { if (document.activeElement !== inp) hl(false); });
+        row.appendChild(inp);
+        ctlNodes[it.id] = { row, input: inp, out };
+      }
+    }
+  }
+
+  function syncControls() {
+    for (const id in ctlNodes) {
+      const n = ctlNodes[id], it = ITEMS[id];
+      if (id === 'valve') { n.input.value = String(state.valve); continue; }
+      n.input.value = state[id];
+      n.out.textContent = it.sign ? fmtS(state[id], it.step < 1 ? 1 : 0) + ' °C' : fmt(state[id], it.step < 1 ? 1 : 0) + ' °C';
+      if (id === 'shift' && state.shift === 0) n.out.textContent = '0 °C';
+      const dis = (it.wl1 && state.valve === 1) || (it.dt && state.valve === 2);
+      n.row.classList.toggle('off', !!dis); n.input.disabled = !!dis;
+    }
+    document.querySelectorAll('#presets button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === state.preset)));
+    $('#floorGrp').style.display = state.showModel ? '' : 'none';
+  }
+
+  function applyPreset(k) {
+    Object.assign(state, PRESETS[k]); state.preset = k;
+    syncControls(); draw();
+  }
+  function touched() { state.preset = null; syncControls(); draw(); }
+
+  function buildFilters() {
+    const seg = $('#presets');
+    for (const k of ORDER) {
+      const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.textContent = PRESETS[k].name;
+      b.setAttribute('aria-pressed', 'false'); b.addEventListener('click', () => applyPreset(k)); seg.appendChild(b);
+    }
+    const cmp = $('#compare');
+    const add = (v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; cmp.appendChild(o); };
+    add('none', 'nic');
+    for (const k of ORDER) add(k, PRESETS[k].name);
+    cmp.value = state.compare;
+    cmp.addEventListener('change', () => { state.compare = cmp.value; draw(); });
+    for (const [id, key] of [['showModel', 'showModel'], ['show30', 'show30'], ['showLimits', 'showLimits']]) {
+      $('#' + id).addEventListener('change', e => { state[key] = e.target.checked; syncControls(); draw(); });
+    }
+    $('#floorType').addEventListener('change', e => { state.floor = e.target.value; draw(); });
+    const setView = (v) => { state.view = v;
+      $('#vChart').setAttribute('aria-pressed', String(v === 'chart')); $('#vTable').setAttribute('aria-pressed', String(v === 'table')); draw(); };
+    $('#vChart').addEventListener('click', () => setView('chart'));
+    $('#vTable').addEventListener('click', () => setView('table'));
+    $('#probe').addEventListener('input', e => { state.probe = parseFloat(e.target.value); draw(); });
+  }
+
+  /* ---------- drawing ---------- */
+  const chartbox = $('#chartbox');
+  let geo = null;     // last chart geometry, used by pointer handlers
+  let tipOn = false;
+
+  function ghostState() { return state.compare !== 'none' ? PRESETS[state.compare] : null; }
+  const floorName = () => state.valve === 2 ? 'Podłogówka (WL1)' : 'Podłogówka (zasilanie − ΔT)';
+
+  function pathD(fn, xs, X, Y) {
+    return xs.map((t, i) => (i ? 'L' : 'M') + X(t).toFixed(1) + ',' + Y(fn(t)).toFixed(1)).join('');
+  }
+  const kneeXs = (s) => [...new Set([XMIN, s.t1, s.t2, Math.min(s.cut, XMAX)])].filter(x => x >= XMIN && x <= Math.min(s.cut, XMAX)).sort((a, b) => a - b);
+  const modelXs = (s) => { const lim = Math.min(s.cut, MODEL_MAX); const a = []; for (let t = MODEL_MIN; t <= lim; t++) a.push(t); if (a[a.length - 1] !== lim) a.push(lim); return a; };
+
+  function allValues() {
+    const vals = [];
+    const push = (s) => { for (const t of kneeXs(s)) { const c = curves(s, t); vals.push(c.wl2, c.floor); } };
+    push(state); const g = ghostState(); if (g) push(g);
+    if (state.showModel) for (const t of modelXs(state)) { const n = need(t, state.floor); vals.push(n.wl2, n.floor); }
+    if (state.showLimits) vals.push(state.lmax, state.lmin);
+    if (state.show30) vals.push(30);
+    return vals;
+  }
+
+  function draw() {
+    const T = state.probe;
+    $('#tOut').textContent = fmtS(T, 1) + ' °C';
+    $('#probe').value = T;
+    updateTiles();
+    updateLegend();
+    updateInsights();
+    if (state.view === 'table') { chartbox.hidden = true; $('#tablebox').hidden = false; drawTable(); return; }
+    chartbox.hidden = false; $('#tablebox').hidden = true;
+    drawChart();
+  }
+
+  function updateTiles() {
+    const T = state.probe, s = state;
+    $('#tFloorL').textContent = floorName();
+    const wl2El = $('#tWl2'), flEl = $('#tFloor'), s2 = $('#tWl2s'), sf = $('#tFloorS');
+    if (off(s, T)) {
+      wl2El.textContent = 'wył.'; flEl.textContent = 'wył.';
+      s2.textContent = 'grzanie wyłączone (FSV 4013 = ' + deg(s.cut, 0) + ')'; sf.textContent = '';
+      return;
+    }
+    const c = curves(s, T);
+    wl2El.textContent = deg(c.wl2); flEl.textContent = deg(c.floor);
+    if (s.showModel && T >= MODEL_MIN && T <= MODEL_MAX) {
+      const n = need(T, s.floor);
+      s2.textContent = 'szacunek potrzeby: ' + deg(n.wl2) + ' (krzywa ' + fmtS(c.wl2 - n.wl2) + ' K)';
+      sf.textContent = 'szacunek potrzeby: ' + deg(n.floor) + ' (krzywa ' + fmtS(c.floor - n.floor) + ' K)';
+    } else { s2.textContent = s.showModel ? 'model liczony tylko dla −20…+15 °C' : ''; sf.textContent = ''; }
+  }
+
+  function updateLegend() {
+    const lg = $('#legend'); lg.textContent = '';
+    const item = (cls, color, text) => { const sp = document.createElement('span'); const i = document.createElement('i');
+      i.className = cls; i.style.borderColor = color; sp.appendChild(i); sp.appendChild(document.createTextNode(text)); lg.appendChild(sp); };
+    item('', 'var(--s1)', 'Zasilanie pompy – klimakonwektory (WL2)');
+    item('', 'var(--s2)', floorName());
+    if (state.showModel) item('dash', 'var(--ink2)', 'szacunek zapotrzebowania domu (W)');
+    const g = ghostState(); if (g) item('pale', 'var(--ink2)', 'tło: ' + g.long);
+  }
+
+  function drawChart() {
+    const W = Math.max(300, chartbox.clientWidth);
+    const H = Math.round(Math.min(480, Math.max(W < 560 ? 240 : 320, W * 0.6)));
+    const m = { l: 40, r: W > 640 ? 118 : 14, t: 14, b: 40 };
+    const pw = W - m.l - m.r, ph = H - m.t - m.b;
+    const vals = allValues();
+    const ymax = Math.max(...vals) <= 52 ? 55 : 70, ymin = (ymax === 55 && Math.min(...vals) >= 20) ? 15 : 10, ystep = ymax - ymin > 45 ? 10 : 5;
+    const X = t => m.l + (t - XMIN) / (XMAX - XMIN) * pw;
+    const Y = v => m.t + ph - (v - ymin) / (ymax - ymin) * ph;
+    geo = { m, pw, W, X };
+
+    chartbox.querySelectorAll('svg').forEach(n => n.remove());
+    const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img',
+      'aria-label': 'Wykres krzywej grzewczej: temperatura wody zasilającej w zależności od temperatury zewnętrznej. Te same wartości są w widoku Tabela.' });
+    chartbox.insertBefore(svg, chartbox.firstChild);
+    const txt = (x, y, s, o = {}) => { const t = el('text', Object.assign({ x, y, fill: 'var(--ink2)', 'font-size': 11 }, o), svg); t.textContent = s; return t; };
+
+    // heating-off wash
+    if (state.cut < XMAX) {
+      el('rect', { x: X(state.cut), y: m.t, width: X(XMAX) - X(state.cut), height: ph, fill: 'var(--wash)' }, svg);
+      txt(X(XMAX) - 6, m.t + 24, 'grzanie wyłączone (FSV 4013)', { 'text-anchor': 'end' });
+    }
+    // grid + y ticks
+    for (let v = ymin; v <= ymax; v += ystep) {
+      el('line', { x1: m.l, x2: m.l + pw, y1: Y(v), y2: Y(v), stroke: 'var(--grid)', 'stroke-width': 1 }, svg);
+      txt(m.l - 8, Y(v) + 4, String(v), { 'text-anchor': 'end' });
+    }
+    el('line', { x1: m.l, x2: m.l + pw, y1: Y(ymin), y2: Y(ymin), stroke: 'var(--axis)', 'stroke-width': 1 }, svg);
+    for (let t = XMIN; t <= XMAX; t += 5) {
+      el('line', { x1: X(t), x2: X(t), y1: Y(ymin), y2: Y(ymin) + 4, stroke: 'var(--axis)' }, svg);
+      txt(X(t), Y(ymin) + 18, (t > 0 ? '+' : '') + String(t).replace('-', '−'), { 'text-anchor': 'middle' });
+    }
+    txt(m.l + pw / 2, H - 6, 'Temperatura zewnętrzna [°C]', { 'text-anchor': 'middle' });
+    txt(11, m.t + ph / 2, W < 560 ? 'Woda zasilająca [°C]' : 'Temperatura wody zasilającej [°C]', { 'text-anchor': 'middle', transform: `rotate(-90 11 ${m.t + ph / 2})` });
+
+    // knee guides
+    for (const [t, id, n, anc] of [[state.t1, 't1', 'FSV 2011', 'start'], [state.t2, 't2', 'FSV 2012', 'end']]) {
+      const on = state.hl === id;
+      el('line', { x1: X(t), x2: X(t), y1: m.t, y2: Y(ymin), stroke: on ? 'var(--ink2)' : 'var(--axis)', 'stroke-width': on ? 1.5 : 1, opacity: on ? 1 : 0.7 }, svg);
+      txt(X(t) + (anc === 'start' ? 5 : -5), m.t + 10, n + ' · ' + fmtS(t, 0) + ' °C', { 'text-anchor': anc });
+    }
+    // helper lines (30 °C Vido, limits): thresholds, dashed on purpose
+    const hline = (v, label, color) => {
+      el('line', { x1: m.l, x2: m.l + pw, y1: Y(v), y2: Y(v), stroke: color || 'var(--ink2)', 'stroke-width': 1, 'stroke-dasharray': '2 4' }, svg);
+      if (W > 640) txt(m.l + pw + 6, Y(v) + 4, label);
+      else txt(m.l + pw - 4, Y(v) - 4, label, { 'text-anchor': 'end' });
+    };
+    if (state.show30) hline(30, 'Vido 30 °C');
+    if (state.showLimits) { hline(state.lmax, 'FSV 1031'); hline(state.lmin, 'FSV 1032'); }
+
+    // ghost (comparison) curves: same hue, pale
+    const g = ghostState();
+    if (g) {
+      const xs = kneeXs(g);
+      el('path', { d: pathD(t => curves(g, t).wl2, xs, X, Y), fill: 'none', stroke: 'var(--s1)', 'stroke-width': 3, opacity: 0.4, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, svg);
+      el('path', { d: pathD(t => curves(g, t).floor, xs, X, Y), fill: 'none', stroke: 'var(--s2)', 'stroke-width': 3, opacity: 0.4, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, svg);
+    }
+    // model of demand: dashed
+    if (state.showModel) {
+      const xs = modelXs(state);
+      for (const [k, c] of [['wl2', 'var(--s1)'], ['floor', 'var(--s2)']])
+        el('path', { d: pathD(t => need(t, state.floor)[k], xs, X, Y), fill: 'none', stroke: c, 'stroke-width': 1.5, 'stroke-dasharray': '6 4', opacity: 0.9, 'stroke-linecap': 'round' }, svg);
+    }
+    // current curves
+    const xs = kneeXs(state);
+    const P2 = el('path', { d: pathD(t => curves(state, t).wl2, xs, X, Y), fill: 'none', stroke: 'var(--s1)', 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, svg);
+    const PF = el('path', { d: pathD(t => curves(state, t).floor, xs, X, Y), fill: 'none', stroke: 'var(--s2)', 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, svg);
+    void P2; void PF;
+
+    // knee markers (r = 4, surface ring)
+    const knees = [
+      { id: 'wl2c', t: state.t1, k: 'wl2', c: 'var(--s1)' }, { id: 'wl2w', t: state.t2, k: 'wl2', c: 'var(--s1)' },
+      { id: 'wl1c', t: state.t1, k: 'floor', c: 'var(--s2)' }, { id: 'wl1w', t: state.t2, k: 'floor', c: 'var(--s2)' }
+    ];
+    for (const kn of knees) {
+      if (kn.t > state.cut) continue;
+      const v = curves(state, kn.t)[kn.k];
+      const hot = state.hl === kn.id;
+      el('circle', { cx: X(kn.t), cy: Y(v), r: hot ? 6 : 4, fill: kn.c, stroke: 'var(--surface)', 'stroke-width': 2 }, svg);
+      if (hot) { const t = txt(X(kn.t) + 10, Y(v) - 10, ITEMS[kn.id].fsv + ' = ' + deg(state[kn.id], 0), { fill: 'var(--ink)', 'font-size': 12, 'font-weight': 600 });
+        t.setAttribute('paint-order', 'stroke'); t.setAttribute('stroke', 'var(--surface)'); t.setAttribute('stroke-width', 3); }
+    }
+
+    // direct labels at line ends (short, never overlapping)
+    const xe = Math.min(state.cut, XMAX), ce = curves(state, xe);
+    let y2 = Y(ce.wl2), yf = Y(ce.floor);
+    const gap = Math.abs(y2 - yf), need_gap = 14;
+    if (gap < need_gap) { const d = (need_gap - gap) / 2; if (y2 <= yf) { y2 -= d; yf += d; } else { y2 += d; yf -= d; } }
+    if (W > 520) {
+      txt(X(xe) + 8, y2 + 4, 'WL2', { fill: 'var(--ink)', 'font-weight': 600 });
+      txt(X(xe) + 8, yf + 4, state.valve === 2 ? 'WL1' : 'podłoga', { fill: 'var(--ink)', 'font-weight': 600 });
+    }
+
+    // probe
+    const T = state.probe;
+    el('line', { x1: X(T), x2: X(T), y1: m.t, y2: Y(ymin), stroke: 'var(--ink2)', 'stroke-width': 1 }, svg);
+    if (!off(state, T)) {
+      const c = curves(state, T);
+      el('circle', { cx: X(T), cy: Y(c.wl2), r: 5, fill: 'var(--s1)', stroke: 'var(--surface)', 'stroke-width': 2 }, svg);
+      el('circle', { cx: X(T), cy: Y(c.floor), r: 5, fill: 'var(--s2)', stroke: 'var(--surface)', 'stroke-width': 2 }, svg);
+    }
+
+    // interaction layer: a persistent HTML element, so touch capture survives redraws of the SVG
+    hit.style.left = m.l + 'px'; hit.style.top = m.t + 'px'; hit.style.width = pw + 'px'; hit.style.height = ph + 'px';
+    chartbox.appendChild(hit);
+    let tip = chartbox.querySelector('.tip'); if (!tip) { tip = div('tip', chartbox); tip.hidden = true; }
+    chartbox.appendChild(tip);
+    if (tipOn) showTip();
+  }
+
+  const hit = div('hit', chartbox);
+  const setFromEvent = (e) => {
+    if (!geo) return;
+    const r = hit.getBoundingClientRect();
+    let t = XMIN + (e.clientX - r.left) / r.width * (XMAX - XMIN);
+    t = Math.max(XMIN, Math.min(XMAX, Math.round(t * 2) / 2));
+    state.probe = t; tipOn = true; draw();
+  };
+  hit.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' || e.buttons) setFromEvent(e); });
+  hit.addEventListener('pointerdown', (e) => { setFromEvent(e); });
+  hit.addEventListener('pointerleave', () => { tipOn = false; hideTip(); });
+  hit.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') { tipOn = false; hideTip(); } });
+
+  function hideTip() { const t = chartbox.querySelector('.tip'); if (t) t.hidden = true; }
+  function showTip() {
+    const tip = chartbox.querySelector('.tip'); if (!tip || !geo) return;
+    const T = state.probe, s = state;
+    tip.textContent = '';
+    div('th', tip, 'Temperatura zewnętrzna ' + fmtS(T, 1) + ' °C');
+    const row = (cls, color, value, name) => {
+      const r = div('tr', tip); const i = document.createElement('i'); i.className = cls; i.style.borderColor = color; r.appendChild(i);
+      const b = document.createElement('b'); b.textContent = value; r.appendChild(b);
+      const n = document.createElement('span'); n.className = 'n'; n.textContent = name; r.appendChild(n);
+    };
+    if (off(s, T)) { div('', tip, 'Grzanie wyłączone (FSV 4013 = ' + deg(s.cut, 0) + ')'); }
+    else {
+      const c = curves(s, T);
+      row('', 'var(--s1)', deg(c.wl2), 'WL2 – zasilanie');
+      row('', 'var(--s2)', deg(c.floor), floorName());
+      if (s.showModel && T >= MODEL_MIN && T <= MODEL_MAX) {
+        const n = need(T, s.floor);
+        row('dash', 'var(--s1)', deg(n.wl2), 'potrzeba WL2 (szac.)');
+        row('dash', 'var(--s2)', deg(n.floor), 'potrzeba podłogi (szac.)');
+      }
+      const g = ghostState();
+      if (g && !off(g, T)) { const cg = curves(g, T);
+        row('pale', 'var(--s1)', deg(cg.wl2), 'tło: WL2'); row('pale', 'var(--s2)', deg(cg.floor), 'tło: podłoga'); }
+    }
+    tip.hidden = false;
+    const { m, W, X } = geo, x = X(T), w = tip.offsetWidth;
+    tip.style.left = Math.max(4, x + 14 + w > W ? x - 14 - w : x + 14) + 'px';
+    tip.style.top = (m.t + 8) + 'px';
+  }
+
+  function drawTable() {
+    const box = $('#tablebox'); box.textContent = '';
+    const s = state, g = ghostState();
+    const cols = ['Temp. zewn.', 'WL2 – zasilanie', floorName()];
+    if (s.showModel) cols.push('potrzeba WL2 (szac.)', 'potrzeba podłogi (szac.)');
+    if (g) cols.push('tło: WL2', 'tło: podłoga');
+    const tb = document.createElement('table'); const hd = tb.createTHead().insertRow();
+    cols.forEach(c => { const th = document.createElement('th'); th.textContent = c; hd.appendChild(th); });
+    const body = tb.createTBody();
+    for (let t = XMIN; t <= XMAX; t += 5) {
+      const r = body.insertRow(); const cell = (v) => { const c = r.insertCell(); c.textContent = v; };
+      cell(fmtS(t, 0) + ' °C');
+      if (off(s, t)) { cell('wył.'); cell('wył.'); } else { const c = curves(s, t); cell(deg(c.wl2)); cell(deg(c.floor)); }
+      if (s.showModel) {
+        if (off(s, t) || t < MODEL_MIN || t > MODEL_MAX) { cell('–'); cell('–'); } else { const n = need(t, s.floor); cell(deg(n.wl2)); cell(deg(n.floor)); }
+      }
+      if (g) { if (off(g, t)) { cell('wył.'); cell('wył.'); } else { const c = curves(g, t); cell(deg(c.wl2)); cell(deg(c.floor)); } }
+    }
+    box.appendChild(tb);
+  }
+
+  /* ---------- computed remarks ---------- */
+  function updateInsights() {
+    const ul = $('#insights'); ul.textContent = '';
+    const s = state;
+    const add = (kind, text) => {
+      const li = document.createElement('li'); li.className = kind;
+      const ic = document.createElement('span'); ic.className = 'ic'; ic.setAttribute('aria-hidden', 'true');
+      ic.textContent = kind === 'warn' ? '⚠' : kind === 'ok' ? '✓' : 'i'; li.appendChild(ic);
+      const tx = document.createElement('span'); tx.textContent = text; li.appendChild(tx);
+      const lab = kind === 'warn' ? 'Uwaga: ' : kind === 'ok' ? 'W porządku: ' : 'Informacja: ';
+      li.setAttribute('aria-label', lab + text); ul.appendChild(li);
+    };
+    const lim = Math.min(s.cut, XMAX);
+    const sample = []; for (let t = XMIN; t <= lim + 1e-9; t += 0.5) sample.push(t);
+
+    // 1) Vido fan threshold on WL2
+    const fine = []; for (let i = XMIN * 10; i <= Math.round(lim * 10); i++) fine.push(i / 10);
+    const below = fine.filter(t => curves(s, t).wl2 < 30 - 1e-9);
+    if (below.length === 0) add('ok', 'Zasilanie klimakonwektorów (WL2) w całym zakresie pracy jest co najmniej 30 °C, czyli nad progiem startu wentylatorów Vido S2 (V, s. 25).');
+    else if (below.length === fine.length) add('warn', 'Zasilanie WL2 jest w całym zakresie pracy poniżej 30 °C: wentylatory klimakonwektorów Vido S2 nie ruszą (próg startu 30 °C na czujniku wymiennika, V s. 25).');
+    else if (below[below.length - 1] === fine[fine.length - 1]) add('info', 'Zasilanie WL2 osiąga 30 °C przy ' + fmtS(below[0] - 0.1, 1) + ' °C na zewnątrz i jest niższe powyżej tej temperatury. Wentylatory Vido ruszają od 30 °C na czujniku wymiennika, więc przy małym zapasie na straty w rurach (ok. 1,5 K, W) mogą stać (V, s. 25).');
+    else add('info', 'Zasilanie WL2 jest poniżej 30 °C (próg wentylatorów Vido) przy temperaturach zewnętrznych od ' + fmtS(below[0], 1) + ' do ' + fmtS(below[below.length - 1], 1) + ' °C.');
+
+    // 2) floor curve above supply (valve can only cool)
+    if (s.valve === 2) {
+      const bad = sample.filter(t => { const c = curves(s, t); return c.floor > c.wl2 + 0.05; });
+      if (bad.length) add('warn', 'Krzywa podłogówki (WL1) leży nad krzywą zasilania (WL2) przy temp. zewn. ' + fmtS(bad[0], 1) + ' … ' + fmtS(bad[bad.length - 1], 1) + ' °C. Zawór mieszający nie podgrzeje wody ponad zasilanie, więc podłogówka dostanie tyle co WL2.');
+    }
+    // 3) limits
+    const lo2 = Math.min(...sample.map(t => curves(s, t).wl2)), hi2 = Math.max(...sample.map(t => curves(s, t).wl2));
+    const loF = Math.min(...sample.map(t => curves(s, t).floor));
+    if (hi2 > s.lmax + 0.05) add('warn', 'Krzywa WL2 sięga ' + deg(hi2) + ', czyli ponad limit FSV 1031 = ' + deg(s.lmax, 0) + '. Instrukcja nie mówi, czy limit przycina krzywą (W): sprawdź w encji 0x427F.');
+    if (Math.min(lo2, loF) < s.lmin - 0.05) add('warn', 'Najniższa wartość krzywej to ' + deg(Math.min(lo2, loF)) + ', czyli poniżej limitu FSV 1032 = ' + deg(s.lmin, 0) + '. Instrukcja nie mówi, czy limit podnosi krzywą (W): sprawdź w encji 0x427F.');
+    // 4) model fit
+    if (s.showModel) {
+      const ts = sample.filter(t => t >= MODEL_MIN && t <= MODEL_MAX);
+      if (ts.length) {
+        const d2 = ts.map(t => curves(s, t).wl2 - need(t, s.floor).wl2), dF = ts.map(t => curves(s, t).floor - need(t, s.floor).floor);
+        const rng = (a) => fmtS(Math.min(...a), 1) + ' … ' + fmtS(Math.max(...a), 1) + ' K';
+        add('info', 'Względem szacunku zapotrzebowania domu: WL2 ' + rng(d2) + ', ' + (s.valve === 2 ? 'WL1' : 'podłogówka') + ' ' + rng(dF) + '. Plus oznacza cieplejszą wodę niż potrzeba (przegrzewanie, niższe COP), minus – chłodniejszą (ryzyko niedogrzania). To szacunek (W), nie pomiar.');
+      }
+    }
+    // 5) cutoff
+    if (s.cut >= XMAX) add('info', 'Grzanie wyłącza się dopiero powyżej ' + deg(s.cut, 0) + ' (FSV 4013), czyli poza zakresem wykresu.');
+  }
+
+  /* ---------- boot ---------- */
+  buildControls(); buildFilters(); syncControls();
+  let rz; new ResizeObserver(() => { cancelAnimationFrame(rz); rz = requestAnimationFrame(draw); }).observe(chartbox);
+  draw();
+})();
+</script>
+</body>
+</html>
