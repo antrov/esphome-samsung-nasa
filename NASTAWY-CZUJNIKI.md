@@ -8,15 +8,16 @@ Legenda źródeł jak w [`NASTAWY.md`](NASTAWY.md): **U** – dane właściciela
 
 | ID (jak podał właściciel) | Pomieszczenie | Kondygnacja | Ogrzewanie | Powietrze | Strefa pompy | Nastawa |
 |---|---|---|---|---|---|---|
-| `climate_02` | Kitchen | parter | podłogówka | **wyciąg** | 1 (WL1, zawór mieszający) | brak danych |
-| `climate_03` | Living Room | parter | podłogówka | **nawiew** | 1 (WL1) | brak danych |
-| `Temperature/Humidity Sensor 7B1F` | Gabinet | parter | podłogówka | **nawiew** | 1 (WL1) | brak danych |
-| `climate_04` | Pantry | parter | **brak podłogówki** | **wyciąg** | poza obiegiem | brak danych |
-| `climate_05` | Bathroom | poddasze | klimakonwektor | brak danych | 2 (WL2) | 22 °C |
-| `climate_06` | Children bedroom | poddasze | klimakonwektor | brak danych | 2 (WL2) | 22 °C |
+| `climate_02` | Kitchen | parter | podłogówka | **wyciąg** 65 m³/h | 1 (WL1, zawór mieszający) | brak danych |
+| `climate_03` | Living Room | parter | podłogówka | **nawiew** 90 m³/h | 1 (WL1) | brak danych |
+| `Temperature/Humidity Sensor 7B1F` | Gabinet | parter | podłogówka | **nawiew** 40 m³/h [W: „Pokój” 36 m³ w projekcie] | 1 (WL1) | brak danych |
+| `climate_04` | Pantry | parter | **brak podłogówki** | **wyciąg** 15 m³/h | poza obiegiem | brak danych |
+| `climate_05` | Bathroom | poddasze | klimakonwektor | **wyciąg** 60 m³/h | 2 (WL2) | 22 °C |
+| `climate_06` | Children bedroom | poddasze | klimakonwektor | **nawiew** 30–40 m³/h (jeden z trzech pokoi; który: brak danych) | 2 (WL2) | 22 °C |
 
 - Strefę pompy przypisano z sekcji 2.2 [`NASTAWY.md`](NASTAWY.md): parter = strefa 1 (podłogówka), poddasze = strefa 2 (klimakonwektory Vido S2).
 - „Nastawa 22 °C” na poddaszu rozumiem jako nastawę klimakonwektora (V s. 25), nie cel w HA.
+- Przepływy w kolumnie „Powietrze” pochodzą z projektu wentylacji (sekcja 2).
 - Nazwa „Temperature/Humidity Sensor 7B1F” wskazuje, że ten czujnik mierzy też wilgotność; u pozostałych nie wiadomo.
 
 ### 1.1 `sensor.comfoairq_inside_temperature` – rekuperator Zehnder ComfoAir Q [U, 07.12.2026]
@@ -25,29 +26,47 @@ Odczyt „Inside temperature” z centrali wentylacyjnej przez integrację z HA 
 
 **Co mierzy [W].** Przewodnik do integracji z HA opisuje, że Zehnder nazywa „extract” powietrze zasysane z pomieszczeń, a HA „inside” ([przewodnik](https://github.com/hbhrugubanda/zehnder-hrv-ha-guide)). Instrukcja serwisowa Zehnder umieszcza czujnik powietrza wywiewanego (ETA) w górnej części centrali ([instrukcja serwisowa](https://zehnderamerica.com/wp-content/uploads/2024/08/ComfoAir_Q_Service_Zehnder-America_EN_2022.05.18.pdf)). Wniosek: **temperatura powietrza wyciąganego, zmierzona w centrali**, czyli po przejściu kanałami z punktów wyciągu. Oba źródła znam tylko z opisów wyszukiwarki (07.12.2026): pobranie stron zablokowała sieć środowiska, więc nie zostały przeczytane w całości. Potwierdzi to porównanie z odczytem „extract” w aplikacji lub na panelu Zehnder.
 
-**Jak go używać [W]:** jako odczyt pomocniczy, który uśrednia koniec ścieżki powietrza (sekcja 2). Ma stały offset względem pokoi (kanały, miejsce centrali), który wylicza się z danych (sekcja 4, test 3). Nie jest temperaturą salonu.
+**Jak go używać [W]:** wyłącznie jako odczyt pomocniczy. Według projektu (sekcja 2) uśrednia sześć punktów wyciągu, z czego prawie połowę stanowią łazienki, a 39 % przepływu pochodzi z pomieszczeń bez czujników. Ma przez to offset względem pokoi (kanały, skład wyciągu, prysznice), którego nie da się rozdzielić na składniki; wylicza się go z danych (sekcja 4, test 3). Nie jest temperaturą salonu ani pokoi.
 
 ## 2. Przepływ powietrza i jak czytać czujniki
 
-**Kierunek przepływu [W z danych U].** Nawiew jest w salonie i gabinecie, wyciąg w kuchni i spiżarni. Powietrze idzie więc z pomieszczeń z nawiewem przez parter (przejścia, szczeliny pod drzwiami) do pomieszczeń z wyciągiem. Układ pomieszczeń i drzwi nie jest znany. Dla poddasza brak danych o nawiewie i wyciągu.
+Źródło: projekt wentylacji właściciela, tabela 1.4 „Obliczenia wydajności systemu wentylacji” [U, 07.12.2026]. To **wartości projektowe**, nie pomiar: rzeczywiste przepływy zależą od regulacji i biegu rekuperatora [W]. Sumy się zgadzają (nawiew i wywiew po 230 m³/h).
+
+| Kondygnacja | Pomieszczenie (projekt) | Kubatura [m³] | Nawiew [m³/h] | Wywiew [m³/h] | Wymian [1/h] | Czujnik |
+|---|---|---|---|---|---|---|
+| parter | Wiatrołap | 12 | – | 20 | 1,7 | brak |
+| parter | Kuchnia | 18 | – | 65 | 3,5 | `climate_02` |
+| parter | Salon | 75 | 90 | – | 1,2 | `climate_03` |
+| parter | Pokój | 36 | 40 | – | 1,1 | `7B1F` [W: gabinet] |
+| parter | Łazienka | 11 | – | 50 | 4,5 | brak |
+| parter | Pom. techniczne | 11 | – | 20 | 1,8 | brak |
+| parter | Spiżarnia | 2 | – | 15 | 6,1 | `climate_04` |
+| piętro | Łazienka | 13 | – | 60 | 4,5 | `climate_05` |
+| piętro | Pokój | 28 | 40 | – | 1,4 | jeden z trzech pokoi: `climate_06` |
+| piętro | Pokój | 26 | 30 | – | 1,1 | (który: brak danych) |
+| piętro | Pokój | 19 | 30 | – | 1,6 | |
+
+**Bilans pięter [W, z liczb projektu].** Parter: nawiew 130, wywiew 170 m³/h (niedobór 40). Piętro: nawiew 100, wywiew 60 m³/h (nadmiar 40). **Netto 40 m³/h płynie z piętra na parter** (schodami). Skutek cieplny to ok. 14 W na każdy 1 K różnicy temperatur między piętrami (40 m³/h × 0,34 Wh/(m³·K)), czyli pomijalny wobec ok. 0,9 kW straty poddasza przy 0 °C (sekcja 4 `NASTAWY.md`). Liczy się kierunek: wentylacja nie przenosi ciepła z parteru na poddasze, tylko w śladowej ilości odwrotnie.
+
+**Kierunek przepływu [W z projektu].** Na parterze powietrze idzie z salonu i pokoju (nawiew 130 m³/h) do kuchni, łazienki, wiatrołapu, pomieszczenia technicznego i spiżarni (wywiew 170 m³/h), przez przejścia i szczeliny pod drzwiami; 40 m³/h dochodzi z piętra. Na piętrze idzie z trzech pokoi (nawiew) do łazienki (wywiew). Układ pomieszczeń i drzwi nie jest znany.
 
 Z tego wynika [W]:
 
 - **Salon i gabinet są na początku ścieżki.** Świeże powietrze po rekuperatorze jest zimą chłodniejsze od pokoju, więc te czujniki pokazują dolną granicę parteru. Czujnik w samym strumieniu zaniża odczyt.
-- **Kuchnia i spiżarnia są na końcu ścieżki.** Powietrze zebrało po drodze ciepło z pokoi i podłogi, więc te odczyty są wyższe, niż wynikałoby z bilansu ciepła tych pomieszczeń. Spodziewana kolejność zimą: nawiew ≤ środek ≤ wyciąg. To własność wentylacji, nie błąd krzywej: różnica salon − kuchnia nie uzasadnia sama w sobie zmiany FSV 2021 ani 2022.
-- **Ciepło z kuchni wychodzi z wyciągiem** i nie ogrzewa salonu. Skoki od gotowania nie świadczą o przegrzaniu domu, a kuchnia nie mówi nic o zyskach w salonie.
-- **Spiżarnia** nie ma własnego ogrzewania, tylko powietrze przepływające z domu. To pomiar końca ścieżki, nie niezależne „tło”.
-- **`inside` z rekuperatora** uśrednia koniec ścieżki (kuchnia, spiżarnia, może łazienki). Nie obejmuje salonu ani gabinetu.
+- **Kuchnia jest na końcu ścieżki i ma największy wywiew parteru** (65 m³/h w 18 m³). Powietrze zebrało po drodze ciepło z pokoi i podłogi, więc odczyt jest wyższy, niż wynikałoby z bilansu samej kuchni. Spodziewana kolejność zimą: nawiew ≤ środek ≤ wyciąg. To własność wentylacji, nie błąd krzywej: różnica salon − kuchnia nie uzasadnia sama w sobie zmiany FSV 2021 ani 2022. Ciepło z gotowania wychodzi tym wyciągiem i nie ogrzewa salonu, więc skoki w kuchni nie świadczą o przegrzaniu domu.
+- **Spiżarnia:** 15 m³/h w 2 m³, 6,1 wymiany na godzinę wg projektu. Powietrze wymienia się co kilka minut, więc odczyt to w praktyce temperatura napływającego powietrza, nie pomieszczenia. Tylko diagnostyka.
+- **Łazienka na piętrze (`climate_05`)** jest na wywiewie: 60 m³/h w 13 m³ (4,5 wymiany na godzinę), do tego klimakonwektor i prysznic. Odczyt zależy od powietrza płynącego z pokoi i od skoków wilgoci. Pokój z nawiewem (`climate_06`) jest lepszym wskaźnikiem poddasza. Dwa pozostałe pokoje na piętrze nie mają czujników.
+- **`inside` z rekuperatora** to średnia z sześciu punktów wyciągu ważona przepływem: łazienka piętro 26,1 %, kuchnia 28,3 %, łazienka parter 21,7 %, wiatrołap 8,7 %, pom. techniczne 8,7 %, spiżarnia 6,5 % [W: wagi z projektu]. Nie obejmuje salonu, pokoju na parterze ani pokoi na piętrze. Czujniki są w miejscach odpowiadających 61 % przepływu (kuchnia, łazienka piętro, spiżarnia).
 
 | Czujnik | Co go zakłóca | Rola |
 |---|---|---|
 | `climate_03` Living Room | Strumień nawiewu; słońce przez okna | Główny punkt oceny parteru, po sprawdzeniu montażu (sekcja 4, test 2) |
 | `7B1F` Gabinet | Strumień nawiewu | Jak salon; drugi punkt początku ścieżki |
-| `climate_02` Kitchen | Gotowanie i sprzęty (skoki), koniec ścieżki | Kontrola końca ścieżki, po wygładzeniu (średnia z 6 h) |
-| `climate_04` Pantry | Koniec ścieżki, brak ogrzewania | Tylko diagnostyka; nie wchodzi do średniej strefy |
-| `climate_05` Bathroom | Klimakonwektor; wilgoć i prysznic dają krótkie skoki | Poddasze, pomocniczo względem `climate_06` |
-| `climate_06` Children bedroom | Klimakonwektor | Główne wejście poddasza |
-| `inside` (rekuperator) | Kanały, miejsce centrali; mieszanina punktów wyciągu | Kontrola krzyżowa po wyliczeniu offsetu |
+| `climate_02` Kitchen | Gotowanie i sprzęty (skoki); koniec ścieżki, 3,5 wymiany/h | Kontrola końca ścieżki, po wygładzeniu (średnia z 6 h) |
+| `climate_04` Pantry | Koniec ścieżki, 6,1 wymiany/h, brak ogrzewania | Tylko diagnostyka; nie wchodzi do średniej strefy |
+| `climate_05` Bathroom | Wywiew 4,5 wymiany/h, klimakonwektor, wilgoć i prysznic (krótkie skoki) | Poddasze, pomocniczo względem `climate_06` |
+| `climate_06` Children bedroom | Klimakonwektor; strumień nawiewu | Główne wejście poddasza, po sprawdzeniu montażu (sekcja 4, test 2) |
+| `inside` (rekuperator) | Kanały; mieszanina wyciągu: łazienki 48 %, kuchnia 28 %, wiatrołap i pom. techniczne 17 %, spiżarnia 6,5 % | Kontrola krzyżowa po wyliczeniu offsetu; nie wejście regulacji |
 
 Poddasze ma własną nastawę na klimakonwektorach i reguluje się samo, o ile woda ma co najmniej 30 °C (sekcje 4 i 5.1 `NASTAWY.md`); parter nie ma regulacji pokojowej [W]. Dlatego krzywa WL1 (parter) jest dokładniejszym celem oceny niż WL2.
 
@@ -88,7 +107,7 @@ Ocena zawsze **w przedziałach temperatury zewnętrznej** (poniżej −5; −5�
 
 1. **Offsety względne.** Nocą (np. 02:00–05:00), gdy dom jest wyrównany, różnica między pokojami tej samej kondygnacji powyżej 0,5 K to offset czujnika albo gradient ścieżki powietrza (sekcja 2). Pokoje z nawiewem porównuj z pokojami z nawiewem, wyciąg z wyciągiem. Spiżarni nie korygujemy.
 2. **Strumień nawiewu (`climate_03`, `7B1F`).** Jeśli czujnik pokazuje wyraźnie mniej niż reszta pokoju albo jego odczyt szybko faluje razem z pracą wentylacji, leży w strumieniu. Najpewniejszy test: przesuń go na dobę 1–2 m od kratki i porównaj. Salon i gabinet testuj osobno.
-3. **Odczyt `inside`.** Nocą porównaj go z kuchnią i spiżarnią. Różnica stała w czasie to offset kanałów (zapisz go tutaj); różnica zależna od temperatury zewnętrznej oznacza straty w kanałach lub centralę w nieogrzewanej przestrzeni.
+3. **Odczyt `inside`.** Nocą (bez prysznica) porównaj go ze średnią ważoną z kuchni (28 %), łazienki na piętrze (26 %) i spiżarni (6,5 %). Pozostałe 39 % wyciągu (łazienka na parterze, wiatrołap, pom. techniczne) nie ma czujników, więc ich wkład wejdzie do offsetu. Różnica stała w czasie to offset (zapisz go tutaj); zależna od temperatury zewnętrznej wskazuje straty w kanałach lub centralę w nieogrzewanej przestrzeni.
 4. **Klimakonwektory (`climate_05`, `climate_06`).** Jeśli odczyt skacze razem z włączaniem wentylatora (cykl 4 min pracy / 10 min przerwy, V s. 25), czujnik leży w strumieniu klimakonwektora.
 
 ### 4.3 Opcjonalny test przesunięcia
@@ -115,7 +134,7 @@ Po 2–3 dobach obserwacji planu v3.1 (czyli po 08.12.2026): jednorazowa zmiana 
 
 **Opcjonalnie, tylko jeśli właściciel zechce** (nie zatwierdzone):
 
-- **Automatyka przesunięcia** (propozycja w sekcji 6.3 `NASTAWY.md`): wejście z średniej salonu i gabinetu, ewentualnie z kuchnią po wygładzeniu; `inside` zapasowo, z offsetem, tylko za zgodą właściciela. Wyjście `Heating Curve Shift` (`0x4248`, `number` już w YAML).
+- **Automatyka przesunięcia** (propozycja w sekcji 6.3 `NASTAWY.md`): wejście ze średniej salonu i gabinetu, ewentualnie z kuchnią po wygładzeniu. `inside` nie nadaje się na wejście: prawie połowę stanowią łazienki, a 39 % wyciągu nie ma czujników. Wyjście `Heating Curve Shift` (`0x4248`, `number` już w YAML).
 - **Dwa kanały** (parter koryguje WL1, poddasze WL2 przez zapis FSV): ma sens tylko, jeśli dane pokażą, że parter i poddasze błądzą w różne strony; wymaga encji FSV z sekcji 8 `NASTAWY.md`, a zapis przez NASA nie był testowany na tej jednostce.
 - **Chłodzenie** (`Operation mode` Cool / Auto wg temperatury poddasza, sekcja 7 `NASTAWY.md`): sezon 2027.
 
@@ -127,6 +146,7 @@ Zasady bezpieczeństwa każdej automatyzacji [W]: brak danych z czujnika dłuże
 2. Czy parter ma jakąkolwiek regulację pokojową (siłowniki pętli podłogówki, termostaty). `NASTAWY.md` zakłada, że nie [W]; od tego zależy sens sekcji 2 i 6.
 3. Czy `inside` w HA równa się temperaturze „extract” w aplikacji lub na panelu Zehnder (sekcja 1.1).
 4. Miejsce czujników względem kratek (gdy będzie okazja; test z sekcji 4.2 i tak to sprawdzi).
+5. Przypisanie do wierszy projektu: gabinet = „Pokój” 36 m³ na parterze (zakładam [W]); `climate_06` = który z trzech pokoi na piętrze (28 / 26 / 19 m³).
 
 ## 8. Historia notatki
 
@@ -135,3 +155,4 @@ Zasady bezpieczeństwa każdej automatyzacji [W]: brak danych z czujnika dłuże
 | 07.12.2026 | Notatka założona. Czujniki `climate_02…06` w v3.1 (tylko pomiar) |
 | 07.12.2026 (później) | Dodano gabinet (`Temperature/Humidity Sensor 7B1F`, nawiew) i odczyt `sensor.comfoairq_inside_temperature` z rekuperatora (wg opisów źródeł temperatura powietrza wyciąganego w centrali [W]; strony źródłowe nie zostały pobrane) |
 | 07.12.2026 (później) | Przebudowa wg wskazówki właściciela: punkty nawiewu i wyciągu służą do określenia **kierunku przepływu powietrza** (sekcja 2), cel to **weryfikacja nastaw v3.1 i ich korekta** (sekcje 3 i 6), automatyka tylko jako opcja. Usunięto analizę wsteczną i pytania o rekuperator, które nie były potrzebne |
+| 07.12.2026 (później) | Dodano projekt wentylacji (tabela 1.4): bilans pięter (netto 40 m³/h z piętra na parter), obie łazienki, wiatrołap i pom. techniczne na wywiewie, trzy pokoje na piętrze z nawiewem, skład `inside` wg przepływów. Poprawiono role `climate_05`, spiżarni i `inside` |
