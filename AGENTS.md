@@ -35,17 +35,21 @@ Entity names determine Home Assistant `unique_id`s (see `MIGRATION.md`). Never r
 
 The settings plan in `NASTAWY.md` (Polish; v3.1 was rolled out on 2026-12-05) is open-loop: the heat pump runs on the weather-compensation curve only and has no real room sensor (`Zone 1 room temperature` `0x4203` is a constant 20.0 and `Zone 2 room temperature` `0x42D4` is a water temperature, see `catalog/zones.md`; do not use either as a room temperature).
 
-From 2026-12-07 the owner is adding five room temperature sensors, assumed to be Home Assistant entities and not part of `samsung_hvac.yaml`:
+From 2026-12-07 the owner is adding six room temperature sensors, assumed to be Home Assistant entities and not part of `samsung_hvac.yaml`, and uses one reading from the ventilation unit:
 
 | ID | Room | Floor | Heating | Ventilation |
 |---|---|---|---|---|
 | `climate_02` | Kitchen | ground | underfloor | extract |
 | `climate_03` | Living Room | ground | underfloor | supply |
+| `Temperature/Humidity Sensor 7B1F` | Study (gabinet) | ground | underfloor | supply |
 | `climate_04` | Pantry | ground | none | extract |
 | `climate_05` | Bathroom | attic | fan coil, set point 22 C | - |
 | `climate_06` | Children bedroom | attic | fan coil, set point 22 C | - |
+| `sensor.comfoairq_inside_temperature` | not a room: Zehnder ComfoAir Q reading via the Home Assistant integration | - | - | - |
 
-Purpose and status: in plan v3.1 the sensors are **observation only**. They are meant to drive the settings in the next version, v3.2 or v4; neither the version nor the control rule is decided. The note `NASTAWY-CZUJNIKI.md` (Polish) holds the sensor details, how to read each one (the living-room sensor may sit in the supply air stream, the pantry is a diagnostic reference and not a control input), the candidate rules and the analysis protocol.
+Purpose and status: in plan v3.1 the sensors are **observation only**. They are meant to drive the settings in the next version, v3.2 or v4; neither the version nor the control rule is decided. The note `NASTAWY-CZUJNIKI.md` (Polish) holds the sensor details, how to read each one (the supply-air sensors in the living room and study may sit in the supply air stream, the pantry is a diagnostic reference and not a control input), the candidate rules and the analysis protocol.
+
+`sensor.comfoairq_inside_temperature` is, going by third-party descriptions that were not read in full (tag `W`), the **extract air temperature measured inside the unit**: a flow-weighted average of the extract points (kitchen, pantry, possibly bathrooms) after the duct run, with an unknown offset to the rooms. It is not the temperature of the living rooms. Its history in HA predates the sensors, so it is the only baseline for the old curve (until 2026-11-10) versus the factory curve (2026-12-03 to 05) versus v3.1.
 
 Rules for agents:
 
