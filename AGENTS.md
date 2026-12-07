@@ -43,18 +43,18 @@ From 2026-12-07 the owner is adding six room temperature sensors, assumed to be 
 | `climate_03` | Living Room | ground | underfloor | supply |
 | `Temperature/Humidity Sensor 7B1F` | Study (gabinet) | ground | underfloor | supply |
 | `climate_04` | Pantry | ground | none | extract |
-| `climate_05` | Bathroom | attic | fan coil, set point 22 C | - |
-| `climate_06` | Children bedroom | attic | fan coil, set point 22 C | - |
+| `climate_05` | Bathroom | attic | fan coil, set point 22 C | unknown |
+| `climate_06` | Children bedroom | attic | fan coil, set point 22 C | unknown |
 | `sensor.comfoairq_inside_temperature` | not a room: Zehnder ComfoAir Q reading via the Home Assistant integration | - | - | - |
 
-Purpose and status: in plan v3.1 the sensors are **observation only**. They are meant to drive the settings in the next version, v3.2 or v4; neither the version nor the control rule is decided. The note `NASTAWY-CZUJNIKI.md` (Polish) holds the sensor details, how to read each one (the supply-air sensors in the living room and study may sit in the supply air stream, the pantry is a diagnostic reference and not a control input), the candidate rules and the analysis protocol.
+Purpose and status: in plan v3.1 the sensors are **observation only**. The goal is to **verify the v3.1 settings against the measured room temperatures and correct them in the next version, v3.2 or v4**; neither the version nor the scope of the correction is decided, and closed-loop automation is only an option. The supply / extract points were given by the owner to establish the **direction of the air flow**: on the ground floor air goes from the supply rooms (living room, study) through the house to the extract rooms (kitchen, pantry). So the supply side reads low, the extract side reads high, and a difference between them is not by itself a heating-curve error. The note `NASTAWY-CZUJNIKI.md` (Polish) maps every v3.1 setting to the sensors that test it and to the correction from `NASTAWY.md` section 6.2, and holds the sensor checks and the evaluation criteria.
 
-`sensor.comfoairq_inside_temperature` is, going by third-party descriptions that were not read in full (tag `W`), the **extract air temperature measured inside the unit**: a flow-weighted average of the extract points (kitchen, pantry, possibly bathrooms) after the duct run, with an unknown offset to the rooms. It is not the temperature of the living rooms. Its history in HA predates the sensors, so it is the only baseline for the old curve (until 2026-11-10) versus the factory curve (2026-12-03 to 05) versus v3.1.
+`sensor.comfoairq_inside_temperature` is, going by third-party descriptions that were not read in full (tag `W`), the **extract air temperature measured inside the unit**: a flow-weighted average of the extract points (kitchen, pantry, possibly bathrooms) after the duct run, with an unknown offset to the rooms. It is not the temperature of the living rooms. Use it only as a cross-check after its offset to the rooms has been measured.
 
 Rules for agents:
 
 - Do not wire the sensors into control (no automation, no writes to `Heating Curve Shift` or FSV values) and do not change the values in `NASTAWY.md` section 5 on the strength of them, unless the owner explicitly asks for v3.2 / v4. Propose, do not apply.
-- When the owner provides data that includes these sensors, analyse it with section 6 of `NASTAWY-CZUJNIKI.md`, record the outcome in `NASTAWY.md` section 10, and update the sensor table in the note (offsets, mounting). Tag facts from the owner `U` and everything inferred `W`; never present a hypothesis as a measurement.
+- When the owner provides data that includes these sensors, analyse it with sections 3 and 5 of `NASTAWY-CZUJNIKI.md` (settings-to-sensors map and evaluation), record the outcome in `NASTAWY.md` section 10, and update the sensor table in the note (offsets, mounting). Tag facts from the owner `U` and everything inferred `W`; never present a hypothesis as a measurement.
 - A v4-style change (new entities in `samsung_hvac.yaml`, e.g. writing FSV over NASA) is covered by the catalogue rule above: move the rows from `catalog/unused.md`, run `python3 tools/check_catalog.py`, and note it in `MIGRATION.md` where it applies.
 - Do not put Home Assistant URLs, tokens or IP addresses in the note or the catalogue.
 
