@@ -6,6 +6,7 @@ Reproduces the numbers and charts of analizy/2026-12-14-tydzien-1.md:
   * room temperatures per period (offset-corrected),
   * curve check: 0x427F and 0x428C against FSV 20xx + Heating Curve Shift,
   * compressor starts, DHW cycles, booster heater, daily heat / electricity / COP,
+  * space-heating COP in steady running and the discharge temperature against its target,
   * daily heat balance of the building (apparent heat-loss coefficient).
 
 Usage:
@@ -53,12 +54,20 @@ PUMP = {
     'pwm': f'sensor.{P}pwm_water_pump_status',
     'lpm': f'sensor.{P}flow',
     'error': f'sensor.{P}error_code',
+    # steady-state COP and refrigerant side (catalog/energy-diagnostics.md, outdoor-unit.md)
+    'hz': f'sensor.{P}compressor_current_frequency',
+    'ret_t': f'sensor.{P}flow_return_temperature',
+    'p_comp': f'sensor.{P}outdoor_unit_inst_power_consumed',
+    'disch': f'sensor.{P}compresor_discharge_temperature',
+    'disch_t': f'sensor.{P}target_discharge_temperature',
+    'eva_out': f'sensor.{P}eva_flow_temperature',
 }
 # Plan v3.1 curves without shift (NASTAWY.md, section 5.1)
 WL2 = (33.0, -0.4)      # 0x427F = 33 - 0.4*T + shift
 WL1 = (29.7, -0.31)     # 0x428C target = 29.7 - 0.31*T (+ shift, see report)
 BOOSTER_KW = 3.0        # what the counters add while the booster is On (catalogue, log 08.11.2026)
 ZONE_SHARE = {'parter': 0.555, 'poddasze': 0.445}   # NASTAWY.md, section 4
+STEADY_MIN = 8          # minutes of running before a minute counts as steady state
 
 # Validated categorical palette (dataviz reference instance, light mode)
 C = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2']
@@ -109,6 +118,49 @@ def md_table(df, fmt='{:.2f}'):
                  ('–' if (isinstance(v, float) and pd.isna(v)) else str(v)) for v in row]
         lines.append('| ' + ' | '.join([str(i)] + cells) + ' |')
     return '\n'.join(lines)
+
+
+def steady_state(D, idx1):
+    """Space-heating COP and discharge temperature in steady running.
+
+    Steady = compressor on for >= STEADY_MIN minutes, and no defrost, DHW or booster in the
+    last 30 minutes. Heat from flow x dT (water side), electricity from 0x8411 (compressor
+    module only, no booster). Prints a table by compressor frequency, the dT offset with the
+    compressor off and the pump on, and how far the discharge temperature stays below its target.
+    """
+    need = ['comp', 'hz', 'lpm', 'flow_t', 'ret_t', 'p_comp', 'defrost', 'tank', 'booster',
+            'tout', 'disch', 'disch_t', 'eva_out']
+    if any(PUMP[k] not in D for k in need):
+        print('Stan ustalony: brak części encji w eksporcie, pomijam\n')
+        return
+    g = pd.DataFrame({k: hold(D, PUMP[k], idx1) for k in need})
+    on = g.comp.fillna(0) > 0.5
+    run = on.groupby((on != on.shift()).cumsum()).cumcount() + 1
+    busy = (g.defrost.fillna(0) > 0.5) | (g.tank.fillna(0) > 0.5) | (g.booster.fillna(0) > 0.5)
+    busy = busy.astype(float).rolling(30, min_periods=1).max() > 0
+    g['dT'] = g.flow_t - g.ret_t
+    g['Q'] = 69.77 * g.lpm * g.dT       # W: 4186 J/(kg K) * 1 kg/L / 60 s
+    s = g[on & (run >= STEADY_MIN) & ~busy]
+    if s.empty:
+        print('Stan ustalony: brak minut spełniających warunki\n')
+        return
+    tab = s.groupby(pd.cut(s.hz, [0, 20, 30, 40, 50, 60, 120]), observed=True).apply(lambda x: pd.Series({
+        'min': len(x), 'T zewn.': x.tout.mean(), 'zasilanie': x.flow_t.mean(), 'ΔT': x.dT.mean(),
+        'ciepło [W]': x.Q.mean(), 'prąd 0x8411 [W]': x.p_comp.mean(), 'COP': x.Q.sum() / x.p_comp.sum(),
+        'W/Hz': (x.Q / x.hz).median(), 'tłoczenie': x.disch.mean(), 'cel tłocz.': x.disch_t.mean(),
+        'tłocz. − 0x4206': (x.disch - x.eva_out).median()}))
+    tab.index = [f'{int(i.left)}–{int(i.right)} Hz' for i in tab.index]
+    tab.index.name = 'sprężarka'
+    tab = tab.astype(object)
+    tab['min'] = tab['min'].astype(int)
+    print(f'Stan ustalony (≥ {STEADY_MIN} min pracy, bez odszraniania/CWU/grzałki w ostatnich 30 min): '
+          f'{len(s)} min, COP = {s.Q.sum() / s.p_comp.sum():.2f}; tłoczenie > 15 K poniżej celu przez '
+          f'{100 * (s.disch < s.disch_t - 15).mean():.0f} % czasu')
+    print(md_table(tab, '{:.1f}'), '\n')
+    off = ~on & (run >= 3) & (g.lpm > 5) & ~busy     # from the 3rd minute after a stop
+    if off.any():
+        print(f'ΔT przy stojącej sprężarce i pracującej pompie: średnio {g.dT[off].mean():+.2f} K '
+              f'(p10…p90 {g.dT[off].quantile(.1):+.2f}…{g.dT[off].quantile(.9):+.2f} K, {off.sum()} min)\n')
 
 
 def main():
@@ -220,6 +272,7 @@ def main():
               f'liczniki w tym czasie: ciepło {H[bmask].mean():.2f} kW, prąd {E[bmask].mean():.2f} kW\n')
     err = D[PUMP['error']].dropna()
     print('Kody błędów:', {f'{t.tz_convert(LOCAL_TZ):%d.%m %H:%M}': v for t, v in err[err.diff() != 0].items()}, '\n')
+    steady_state(D, idx1)
 
     # ---- 5. building heat balance -------------------------------------------------------
     bal = day.loc[[i for i in day.index if i not in (day.index[0], day.index[-1])]].dropna(subset=['T dom'])
