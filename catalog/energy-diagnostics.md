@@ -82,7 +82,8 @@ Obieg przestał sprężać: gorący gaz wraca na stronę ssawną zamiast do skra
 
 Źródło: protokoły naprawy gwarancyjnej (właściciel, 14.12.2026).
 
-- **Jednostka zewnętrzna AE060RXEDEG**, protokół z 17.11.2026: opis „brak ciśnienia na tłoczeniu”, **wymieniono sprężarkę i zawór 4-drożny**. Pasuje to do hipotezy wyżej (sprężarka albo zawór 4-drożny). Ilości czynnika po napełnieniu protokół nie podaje.
+- **Jednostka zewnętrzna AE060RXEDEG**, protokół z datą 17.11.2026 (data zakończenia pusta): opis „brak ciśnienia na tłoczeniu”, **wymieniono sprężarkę i zawór 4-drożny**. Pasuje to do hipotezy wyżej (sprężarka albo zawór 4-drożny). Ilości czynnika po napełnieniu protokół nie podaje.
+- **Kiedy, według danych** (średnie godzinowe HA, 08.10–14.12.2026) [L, interpretacja W]: sprężarka pracowała ostatni raz 10.11 ok. 11:00, potem do 24.11 `0x820A` i `0x8280` miały 1–10 °C, jak na zewnątrz. 24.11 13:00–15:00 brak danych (jednostka bez zasilania), o 16:00–17:00 tłoczenie 24–30 °C, czyli pierwsze uruchomienie: **wymiana najpewniej 24.11.2026**. Od ok. 18:00 24.11 do 03.12 19:00 brak jakichkolwiek danych z pompy, co pasuje do usterki jednostki wewnętrznej poniżej.
 - **Jednostka wewnętrzna (hydro) AE090RNYDEG**, protokół z 25.11.2026: w czasie pracy błąd **E101** (komunikacja jednostka hydro – jednostka zewnętrzna), po dwóch ponownych uruchomieniach i wyłączeniu zasilania **E604** (komunikacja jednostka hydro – sterownik przewodowy; M s. 58). Wymieniono jedną część; jej numeru katalog nie rozszyfrowuje.
 - Instalacja to więc system split: wymiennik płytowy (skraplacz w grzaniu, `0x4205`/`0x4206`) jest w jednostce hydro, a sprężarka, EEV i parownik w jednostce zewnętrznej [W, z modeli i M s. 37].
 
@@ -108,4 +109,15 @@ Wszystkie przy pracującej sprężarce (`0x8238` > 0), poza odszranianiem:
 - **Tłoczenie `0x820A` przez 99 % stabilnej pracy ponad 15 K poniżej celu `0x8223`** (mediana 32,4 °C przy celu ok. 66 °C), 0,2–0,5 K nad `0x4206`; `0x8280` średnio 31,6 °C. Wyjątek: długa praca na 55–66 Hz przy −8…−10 °C (14.12.2026 02:00–05:00), tłoczenie 57–68 °C.
 - Ładowanie CWU (zasilanie 45–55 °C): COP 2,2–2,3, prawie tyle samo co ogrzewanie wodą o 15–20 K chłodniejszą.
 
-Wniosek [W]: brak przegrzania tłoczenia przy niskim COP wskazuje na pracę sprężarki na mokro (zawór EEV zbyt otwarty lub nieszczelny, albo za dużo czynnika). To łagodniejsza postać objawu z 09.11.2026 10:35 („tłoczenie 27–31 °C przy celu 62 °C”). Do potwierdzenia: `0x8229` w eksporcie i pomiar serwisowy (ciśnienia ssania i tłoczenia, przegrzanie, dochłodzenie, ilość czynnika). Sprężarka i zawór 4-drożny są nowe (17.11.2026), a obieg był wtedy napełniany od nowa, więc pierwszym podejrzanym jest ilość czynnika po naprawie albo EEV, nie zużycie [W].
+Wniosek [W]: brak przegrzania tłoczenia przy niskim COP wskazuje na pracę sprężarki na mokro (zawór EEV zbyt otwarty lub nieszczelny, albo za dużo czynnika). To łagodniejsza postać objawu z 09.11.2026 10:35 („tłoczenie 27–31 °C przy celu 62 °C”). Do potwierdzenia: `0x8229` w eksporcie i pomiar serwisowy (ciśnienia ssania i tłoczenia, przegrzanie, dochłodzenie, ilość czynnika). Sprężarka i zawór 4-drożny są nowe (ok. 24.11.2026), a obieg był wtedy napełniany od nowa.
+
+**Tłoczenie przed awarią (średnie godzinowe HA, 08.10–14.12.2026) [L].** Godziny z pracą sprężarki (średnie `0x820A` > 25 °C) i celem `0x8223` ≤ 80 °C; grudzień uśredniony tak samo:
+
+| Okres | Godzin | Mediana `0x8223` − `0x820A` [K] | Godzin z luką < 10 K |
+|---|---|---|---|
+| 09–31.10.2026 | 449 | 32 | 5 % |
+| 01–06.11.2026 | 134 | 23 | 19 % |
+| 07.11 – 10.11.2026 10:00 (awaria) | 64 | 8 | 56 % |
+| 03–14.12.2026 (po naprawie) | 238 | 34 | 1 % |
+
+Niskie tłoczenie było więc już w październiku, przed awarią. Przyczyna (zawór EEV, ilość czynnika albo regulacja) najpewniej leży poza wymienionymi częściami i mogła przyczynić się do awarii sprężarki [W]. Ograniczenie: w październiku średnią mogły zaniżać postoje sprężarki, a stanu sprężarki z tego okresu nie ma. Analiza: [`analizy/2026-12-14-tydzien-1.md`](../analizy/2026-12-14-tydzien-1.md), sekcja 5.6.
