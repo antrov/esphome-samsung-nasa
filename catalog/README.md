@@ -52,7 +52,7 @@ Aby odświeżyć przykłady, zbierz nowy zapis (`esphome logs samsung_hvac.yaml`
 
 ### Domyślne wartości FSV
 
-Domyślne wartości FSV w [`fsv.md`](fsv.md) pochodzą z kolumny instrukcji dla **MIM-E03CN / MIM-E03EN / AE\*\*\*CXYB\*G** (Control Kit). Jednostki hydrauliczne R32 (AE\*\*\*RNW/CNW) mają w kilku miejscach inne domyślne (np. FSV 3011, 3022, 3031, 3043).
+Domyślne wartości FSV w [`fsv.md`](fsv.md) pochodzą z kolumny instrukcji dla **MIM-E03CN / MIM-E03EN / AE\*\*\*CXYB\*G** (Control Kit). Jednostki hydrauliczne R32 (AE\*\*\*RNW/CNW) mają w kilku miejscach inne domyślne (np. FSV 3011, 3022, 3031, 3043). **Instalacja właściciela** to jednostka zewnętrzna AE060RXEDEG i jednostka wewnętrzna (hydro) AE090RNYDEG (protokoły serwisu z 11.2026) [U], więc fabryczne wartości tej instalacji mogą się różnić od kolumny Control Kit [W]. Przykład: FSV 3031 = On (log 2026), choć dla Control Kit domyślnie 0.
 
 ## Znane problemy i niejasności
 

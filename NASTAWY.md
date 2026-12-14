@@ -40,6 +40,7 @@ Do doboru krzywej liczy się **4,0 kW** (CWU nie idzie przez krzywą grzewczą).
 
 ### 2.2 Instalacja i wymagania [U]
 
+- **Urządzenia:** jednostka zewnętrzna AE060RXEDEG i jednostka wewnętrzna (hydro) AE090RNYDEG, czyli system split; czynnik najpewniej R32 [W]. Źródło: protokoły naprawy gwarancyjnej z 11.2026 (17.11: wymiana sprężarki i zaworu 4-drożnego; 25.11: naprawa jednostki wewnętrznej po E101/E604) [U].
 - **Strefa 1 – parter:** podłogówka wodna, **z zaworem mieszającym** (potwierdzone przez właściciela 05.12.2026).
 - **Strefa 2 – poddasze:** klimakonwektory Purmo Vido S2, model VS 13 (2-rurowy).
 - **CWU:** zasobnik ok. 300 l, pompka cyrkulacyjna raz na godzinę. Oczekiwana temperatura 45–50 °C. **Zasobnik nie ma grzałki** (właściciel, 14.12.2026), choć FSV 3031 = 1.
@@ -355,13 +356,14 @@ Przykład wpisu (format jak istniejące FSV w `number:`):
 | 16 | Dane klimakonwektorów oznaczone V (progi 30/20 °C, DIP B, 1,46 l) | Instrukcji Purmo nie ma w repozytorium, więc weryfikacja 05.12.2026 ich nie sprawdziła | Plik właściciela |
 | 17 | Wiarygodność czujników pokojowych (`climate_02…06`, `7B1F`) i znaczenie `sensor.comfoairq_inside_temperature`: offsety, położenie względem strumienia nawiewu i klimakonwektorów, wpływ kierunku przepływu powietrza (projekt wentylacji, sekcja 2 notatki) na odczyty | Regulacja na błędnym pomiarze byłaby gorsza niż brak regulacji | Noc, wyrównany dom; testy z sekcji 4.2 [`NASTAWY-CZUJNIKI.md`](NASTAWY-CZUJNIKI.md). **Stan 14.12.2026:** offsety z testu w pojemniku −0,23…+0,17 K, stabilne. `inside` ma zmienny offset +0,4…+1,1 K i nadaje się tylko do kontroli krzyżowej ([`NASTAWY-CZUJNIKI.md`](NASTAWY-CZUJNIKI.md), sekcja 1.2) |
 | 18 | Próg 30 °C wentylatora klimakonwektorów a poddasze | Przy przesunięciu −2,5 zasilanie spada poniżej 30 °C już od ok. +1 °C na zewnątrz. Poddasze ma wtedy 20–21 °C zamiast ok. 22 °C (dane 07–13.12: przy wodzie strefy 2 ≤ 29,5 °C średnio 20,4 °C, przy > 31 °C 22,0 °C) [U] | Decyzja właściciela, czy to akceptowalne; jeśli nie, FSV 2032 27 → 31 (raport z 14.12, propozycja nr 2) |
-| 19 | Sprawność sprężarki: tłoczenie równe temperaturze skraplania | COP ogrzewania w stanie ustalonym 2,36 przy wodzie ok. 30 °C, czyli tyle co przy CWU 45–55 °C. Tłoczenie `0x820A` przez 99 % stabilnej pracy ponad 15 K poniżej celu `0x8223` (mediana 32,4 przy celu ok. 66 °C) i tylko 0,2–0,5 K powyżej `0x4206` [U]. Podejrzenie pracy na mokro (EEV, ilość czynnika) [W]. Plan v3.1 zakładał wzrost COP z obniżeniem wody; bez sprawnej sprężarki ten zysk jest mniejszy | Kod modelu z tabliczki; `EEV1 position` (`0x8229`) w eksporcie; pomiar serwisowy (manometry, przegrzanie, dochłodzenie, EEV, ilość czynnika). Raport z 14.12, sekcja 5.5 |
+| 19 | Sprawność sprężarki: tłoczenie równe temperaturze skraplania | COP ogrzewania w stanie ustalonym 2,36 przy wodzie ok. 30 °C, czyli tyle co przy CWU 45–55 °C. Tłoczenie `0x820A` przez 99 % stabilnej pracy ponad 15 K poniżej celu `0x8223` (mediana 32,4 przy celu ok. 66 °C) i tylko 0,2–0,5 K powyżej `0x4206` [U]. Podejrzenie pracy na mokro (EEV, ilość czynnika) [W]. Plan v3.1 zakładał wzrost COP z obniżeniem wody; bez sprawnej sprężarki ten zysk jest mniejszy Sprężarka i zawór 4-drożny są nowe (17.11.2026), więc pierwszym podejrzanym jest ilość czynnika po naprawie albo EEV [W] | Ilość czynnika napełniona 17.11 (serwis); `EEV1 position` (`0x8229`) w eksporcie; pomiar serwisowy (manometry, przegrzanie, dochłodzenie, EEV, ilość czynnika). Raport z 14.12, sekcja 5.5 |
 
 ## 10. Historia zmian
 
 | Data | Wersja | Zmiana | Powód / wynik |
 |---|---|---|---|
 | do 10.11.2026 | stan „przed" | Własna, prawie płaska krzywa ok. 33 °C (przesunięcie +0,5), FSV 1031 = 37, 1032 = 19, CWU wył. | Dawała dobry wynik w 0…+12 °C; za ciepło przy ok. +5 °C ze słońcem. Okno awarii |
+| 16–25.11.2026 | – | Naprawa gwarancyjna [U]: 17.11 w jednostce zewnętrznej wymiana sprężarki i zaworu 4-drożnego („brak ciśnienia na tłoczeniu”); 25.11 naprawa jednostki wewnętrznej po E101 i E604 | Koniec awarii z 07–10.11. Stan obiegu po naprawie: sekcja 9, pkt 19 |
 | 03–05.12.2026 | stan „teraz" | Wszystkie punkty #20xx fabryczne (częściowy reset), FSV 1031 = 65, przesunięcie 0 → … → −4 | Zasilanie po fabrycznej WL2 (ok. 40 °C przy 0 °C), za ciepło mimo −4 |
 | 05.12.2026 | plan v1 – **odrzucony** | #2011 = −20, WL1 35 → 25, WL2 42 → 35 | Oparty tylko na obliczeniach, bez kalibracji na danych |
 | 05.12.2026 | plan v2 – **odrzucony** | #2011 = −10, #2021 = 34, #2031 = 42 | Dawał 39,2 °C przy 0 °C, a w ciepłe dni więcej niż obecna krzywa z −4 (np. 36,4 wobec 34 °C przy +10 °C), więc nie usunąłby przegrzewania |
