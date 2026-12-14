@@ -150,7 +150,7 @@ Skrypt do odtworzenia: załącznik A.
 
 ## 5. Plan nastaw (jedyna aktualna tabela)
 
-Wdrożone 05.12.2026 według zgłoszenia właściciela [U]. Kolumna „Przed" to stan sprzed wdrożenia i zarazem **instrukcja cofnięcia**. Rejestry bez encji w YAML (20xx, 4013, 4041) ustawia się na razie tylko na sterowniku (sekcja 8).
+Wdrożone 05.12.2026 według zgłoszenia właściciela [U]. Kolumna „Przed" to stan sprzed wdrożenia i zarazem **instrukcja cofnięcia**. Rejestry 20xx, 4013 i 4041 mają od 14.12.2026 encje w YAML (sekcja 8), ale zapisu z Home Assistant nie sprawdzono, więc na razie zmieniaj je na sterowniku.
 
 | Wdrożone | Sekcja | Rejestr | Komunikat NASA | Przed | Ustawiono | Po co |
 |---|---|---|---|---|---|---|
@@ -301,7 +301,7 @@ Krzywa pogodowa nie widzi słońca, wiatru, gości ani błędów własnej kalibr
 
 ## 8. Sterowanie FSV przez NASA
 
-Komponent ma definicje tych FSV i są one już w rejestrze na `main` (sprawdzone 05.12.2026: brak różnicy w `components/` między gałęzią a `origin/main`), więc wystarczą wpisy w `samsung_hvac.yaml`. Opis: [`catalog/unused.md`](catalog/unused.md), sekcja B. **Stan: niedodane do YAML.**
+Komponent ma definicje tych FSV i są one już w rejestrze na `main` (sprawdzone 05.12.2026: brak różnicy w `components/` między gałęzią a `origin/main`), więc wystarczą wpisy w `samsung_hvac.yaml`. **Stan: dodane do YAML 14.12.2026** razem z pozostałymi FSV z rejestru komponentu (nazwy encji i opisy: [`catalog/fsv.md`](catalog/fsv.md)). Odczyt pojawi się w HA po wgraniu firmware; zapis nadal nietestowany (uwagi niżej).
 
 | FSV | Komunikat | Typ | Zakres w komponencie [K] | Co |
 |---|---|---|---|---|
@@ -315,7 +315,7 @@ Komponent ma definicje tych FSV i są one już w rejestrze na `main` (sprawdzone
 | 4013 | `0x426E` | number | 10…45 | temp. zewn. wyłączająca grzanie |
 | 4041 | `0x40C0` | select | 0, 1, 2 | zawór mieszający |
 | 4042 / 4043 | `0x4286` / `0x4287` | number | 5…15 | docelowe ΔT zaworu (grzanie / chłodzenie) |
-| 4044, 4045, 4046 | `0x40C1`, `0x4288`, `0x4289` | number | wg M: 1…5, 1…30, 6…24 | współczynnik, interwał, czas przebiegu zaworu |
+| 4044, 4045, 4046 | `0x40C1`, `0x4288`, `0x4289` | number | 1…5, 1…30 min, 60…240 s co 30 (M: 6…24 „×10”) | współczynnik, interwał, czas przebiegu zaworu |
 
 Przykład wpisu (format jak istniejące FSV w `number:`):
 
@@ -338,7 +338,7 @@ Przykład wpisu (format jak istniejące FSV w `number:`):
 
 | # | Co | Dlaczego ważne | Jak potwierdzić |
 |---|---|---|---|
-| 1 | Wartości FSV 4044–4046 i to, czy zawór mieszający dochodzi do celu | FSV 4041 (1 → 2) i FSV 4042 (5) są znane. Przed wdrożeniem podłogówka była ok. 5 K poniżej celu zaworu (sekcja 3.3, punkt 5), więc trzeba sprawdzić, czy zawór nadąża; FSV 4044–4046 decydują o szybkości regulacji | Po wdrożeniu `Mixing valve temperature` w czasie grzania powinna dochodzić do 29,7 − 0,31·T; jeśli stale jest niżej, odczytaj FSV 4044–4046 i sprawdź zawór. **Stan 14.12.2026:** zawór dochodzi do celu. `0x428C` różni się od WL1 + przesunięcie średnio o +0,2 K przy przesunięciu −2,5 i o −0,1 K przy −1,5 [U]. FSV 4044–4046 nadal nieodczytane, ale nie ma powodu ich zmieniać |
+| 1 | Wartości FSV 4044–4046 i to, czy zawór mieszający dochodzi do celu | FSV 4041 (1 → 2) i FSV 4042 (5) są znane. Przed wdrożeniem podłogówka była ok. 5 K poniżej celu zaworu (sekcja 3.3, punkt 5), więc trzeba sprawdzić, czy zawór nadąża; FSV 4044–4046 decydują o szybkości regulacji | Po wdrożeniu `Mixing valve temperature` w czasie grzania powinna dochodzić do 29,7 − 0,31·T; jeśli stale jest niżej, odczytaj FSV 4044–4046 i sprawdź zawór. **Stan 14.12.2026:** zawór dochodzi do celu. `0x428C` różni się od WL1 + przesunięcie średnio o +0,2 K przy przesunięciu −2,5 i o −0,1 K przy −1,5 [U]. FSV 4044–4046 nadal nieodczytane, ale nie ma powodu ich zmieniać. Od 14.12.2026 są encjami w YAML (`FSV 4044 Mixing valve control factor` … `FSV 4046 Mixing valve running time`), więc odczyt będzie w HA po wgraniu firmware |
 | 2 | **Gdzie** jest za ciepło (parter / poddasze) i przy jakiej temp. zewn. | Rozstrzyga, który koniec krzywej poprawiać | Obserwacja po wdrożeniu, sekcja 6.2; od 07.12.2026 z czujników pokojowych ([`NASTAWY-CZUJNIKI.md`](NASTAWY-CZUJNIKI.md), sekcje 3 i 5) |
 | 3 | Podział mocy 55,5 % / 44,5 % | Wpływa na wymagania poddasza | Rozstaw rur i powierzchnie z projektu |
 | 4 | Rodzaj posadzki i rozstaw rur podłogówki | Zmienia potrzebną temperaturę parteru o 2–3 K | Projekt instalacji |
@@ -381,6 +381,7 @@ Przykład wpisu (format jak istniejące FSV w `number:`):
 | 14.12.2026 | – | Informacja właściciela: **zasobnik nie ma grzałki** [U]. Bez zmian nastaw | Dezynfekcja bez grzałki nie działa (M s. 37), a przy FSV 3031 = 1 sterownik czeka na grzałkę i dolicza jej moc do liczników. Analiza COP w stanie ustalonym: 2,36; tłoczenie ≈ temperatura skraplania przez 99 % pracy [U], podejrzenie pracy na mokro [W]. Propozycje: FSV 3031 = 0, FSV 3041 = 0 albo ładowanie do 58 °C raz w tygodniu, serwis obiegu chłodniczego (raport, sekcja 5.4, 5.5, 8 pkt 1 i 7) |
 | 14.12.2026 | – | Analiza eksportu 141 encji z 08.10–14.12 i protokołu z 28.09 [U]. Bez zmian nastaw | Przy tej samej pogodzie, wodzie i obrotach przed awarią (17.10–06.11) COP był o ok. 20–25 % wyższy, a tłoczenie 13–18 K nad zasilaniem; po listopadowej naprawie 1–3 K. Spadek sprawności pojawił się z naprawą, nie przed awarią (poprawka wcześniejszego wniosku). Propozycja: reklamacja i pomiar obiegu chłodniczego ([`analizy/2026-12-14-tydzien-1.md`](analizy/2026-12-14-tydzien-1.md), sekcja 5.7 i sekcja 8 pkt 7) [W]. Właściciel: historii sprzed 08.10 nie ma; FSV 4051–4054 zmieniał tylko według planu, który ich nie obejmuje [U]. Maksimum PWM pompy obiegowej spadło ze 100 % na 70 % między 24.11 a 03.12, najpewniej przy naprawie jednostki wewnętrznej [W] |
 | 14.12.2026 | – | Sprawdzenie, czy nastawy z planu pogorszyły sprawność [W]. Bez zmian nastaw | **Nie pogorszyły.** Brak przegrzania i niski COP były już 04–05.12, przed v3.1 (COP 1,64 przy wodzie 39 °C), a v3.1 podniosło COP w stanie ustalonym do 2,38 [U]. Starty sprężarki bez zmian (64 → 55–68 na dobę). Koszty planu: cel CWU 50 °C daje ok. 9 % więcej prądu na CWU (ok. 0,4 kWh na dobę) [W]; dezynfekcja przy braku grzałki to błąd planu (E919, CWU zablokowane 8 h, fikcyjne ok. 24 kWh w licznikach), do wyłączenia. Dane katalogowe zestawu: COP 4,92 przy A7/W35 (Heat Pump Keymark). Raport, sekcja 5.8 |
+| 14.12.2026 | – | Wszystkie FSV z rejestru komponentu dodane do `samsung_hvac.yaml` jako encje (krzywe 20xx, 3046, 3081–3083, 40xx, 5021/5023, szczyt mocy, PV, Smart Grid; lista: [`catalog/fsv.md`](catalog/fsv.md)). **Bez zmian nastaw** | Po wgraniu firmware: porównaj odczyty z sekcją 5, zapisz FSV 4044–4046 (sekcja 9, punkt 1) i FSV 3083 – moc nieistniejącej grzałki booster, którą sterownik dolicza do liczników. Nie zmieniaj FSV z HA, dopóki zapis nie zostanie sprawdzony na jednej wartości z odczytem zwrotnym |
 
 **Szablon kolejnych wpisów:** data · co zmieniono (rejestr, wartość stara → nowa) · powód (objaw, temperatura zewnętrzna) · obserwacja po 2–3 dobach · decyzja (zostaje / cofnięte).
 
