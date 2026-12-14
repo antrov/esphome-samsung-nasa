@@ -69,7 +69,7 @@ Odpytywany co minutę od 14.12 ok. 14:55. Temperatura zewnętrzna −2 °C, zasi
 
 - **Sekwencja postoju i rozruchu:** przy postoju 480, przed rozruchem 0, rozruch od 150–159 kroków. To ta sama sekwencja co 08.10.2026, przed awarią (480 → 376 → 0 → 159 → 176 → 189 → 206).
 - **Wylot wymiennika zewnętrznego `0x8218`** w czasie pracy waha się od −9,6 do +1,2 °C przy powietrzu −2 °C. Chwilami, do ok. 4 min, jest cieplejszy od powietrza.
-- **Zawór jednostki hydro `0x4217`** ma cały czas 0.
+- **Zawór jednostki hydro `0x4217`** ma cały czas 0; „EEV Step” na sterowniku też pokazuje 0.
 - **Ograniczenie:** 24 minuty zapisu nie wystarczą, żeby ocenić zawór w długiej pracy. Do wizyty zbieramy dłuższy zapis i możemy go przekazać.
 
 ## 6. Prośba o pomiary i czynności
