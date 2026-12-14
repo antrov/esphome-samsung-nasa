@@ -5,6 +5,21 @@
 namespace esphome {
 namespace samsung_nasa {
 
+// Hex dump "AA.BB.CC (3)" for log messages. ESPHome 2026.11 removed the std::string
+// format_hex_pretty() overloads; this keeps the old output format.
+static std::string hex_dump(const std::vector<uint8_t> &data) {
+  static const char HEX_CHARS[] = "0123456789ABCDEF";
+  std::string out;
+  out.reserve(data.size() * 3 + 12);
+  for (size_t i = 0; i < data.size(); i++) {
+    if (i > 0)
+      out += '.';
+    out += HEX_CHARS[data[i] >> 4];
+    out += HEX_CHARS[data[i] & 0x0F];
+  }
+  out += " (" + std::to_string(data.size()) + ")";
+  return out;
+}
 
 
 Packet Packet::create_partial(Address da, DataType dataType) {
@@ -30,20 +45,20 @@ DecodeResult Packet::decode(std::vector<uint8_t> &data) {
     return {DecodeResultType::Fill};
   }
   if (size > 1500) {
-    ESP_LOGW(TAG, "Packet exceeds size limits: %s", format_hex_pretty(data).c_str());
+    ESP_LOGW(TAG, "Packet exceeds size limits: %s", hex_dump(data).c_str());
     return {DecodeResultType::Discard};
   }
   if (size + 2 > data.size())
     return {DecodeResultType::Fill};
   if (data[size + 1] != 0x34) {
-    ESP_LOGW(TAG, "invalid end byte: %s", format_hex_pretty(data).c_str());
+    ESP_LOGW(TAG, "invalid end byte: %s", hex_dump(data).c_str());
     return {DecodeResultType::Discard};
   }
   uint16_t crc_actual = crc16be(data.data() + 3, size - 4);
   uint16_t crc_expected = (int)data[size - 1] << 8 | (int)data[size];
   if (crc_expected != crc_actual) {
     ESP_LOGW(TAG, "NASA: invalid crc - got %d but should be %d: %s", crc_actual, crc_expected,
-             format_hex_pretty(data).c_str());
+             hex_dump(data).c_str());
     return {DecodeResultType::Discard};
   }
   unsigned int cursor = 3;
