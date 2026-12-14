@@ -51,6 +51,8 @@ Purpose and status: in plan v3.1 the sensors are **observation only**. The goal 
 
 `sensor.comfoairq_inside_temperature` is, going by third-party descriptions that were not read in full (tag `W`), the **extract air temperature measured inside the unit**: a flow-weighted average of the six extract points of the design (both bathrooms 48 %, kitchen 28 %, lobby and technical room 17 %, pantry 6.5 %) after the duct run, with an unknown offset to the rooms. It is not the temperature of the living rooms. Use it only as a cross-check after its offset to the rooms has been measured.
 
+Status 2026-12-14 (week 1 analysed, report `analizy/2026-12-14-tydzien-1.md`, reproducible with `python3 tools/room_sensor_report.py <export.csv>`): since 2026-12-09 00:36 the owner runs `Heating Curve Shift` −2.5, and the owner declared the resulting room temperatures the target (ground floor about 23 C, attic about 21.3 C, offset-corrected). Sensor offsets from the box test are in section 1.2 of `NASTAWY-CZUJNIKI.md`; apply them before comparing rooms. The v3.2 proposals in section 8 of the report await the owner's decision.
+
 Rules for agents:
 
 - Do not wire the sensors into control (no automation, no writes to `Heating Curve Shift` or FSV values) and do not change the values in `NASTAWY.md` section 5 on the strength of them, unless the owner explicitly asks for v3.2 / v4. Propose, do not apply.
