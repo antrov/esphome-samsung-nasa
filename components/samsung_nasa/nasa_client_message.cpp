@@ -71,15 +71,18 @@ void MessageSet::encode(std::vector<uint8_t> &data) {
 }
 
 std::string MessageSet::to_string() {
+  // format_hex_pretty() returning std::string was removed in ESPHome 2026.11
+  char number[5];
+  snprintf(number, sizeof(number), "%04X", messageNumber);
   switch (type) {
     case Enum:
-      return "Enum " + format_hex_pretty(messageNumber, '\0', false) + " = " + std::to_string(value);
+      return "Enum " + std::string(number) + " = " + std::to_string(value);
     case Variable:
-      return "Variable " + format_hex_pretty(messageNumber, '\0', false) + " = " + std::to_string(value);
+      return "Variable " + std::string(number) + " = " + std::to_string(value);
     case LongVariable:
-      return "LongVariable " + format_hex_pretty(messageNumber, '\0', false) + " = " + std::to_string(value);
+      return "LongVariable " + std::string(number) + " = " + std::to_string(value);
     case Structure:
-      return "Structure " + format_hex_pretty(messageNumber, '\0', false) + " = " + std::to_string(structure.size);
+      return "Structure " + std::string(number) + " = " + std::to_string(structure.size);
     default:
       return "Unknown";
   }
