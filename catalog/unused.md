@@ -2,7 +2,7 @@
 
 Ten plik **nie opisuje używanych encji** – służy do decyzji, co jeszcze warto wystawić. Gdy dodasz któryś z poniższych komunikatów do `samsung_hvac.yaml`, **przenieś jego wiersz** do właściwego pliku tematycznego (zob. [`README.md`](README.md)) i uzupełnij pełny opis. Skrypt `tools/check_catalog.py` pilnuje, żeby ID nie występowało jednocześnie tutaj i w YAML.
 
-Stan na 14.12.2026: wszystko, co ma tu znany sens, jest już w YAML. Do plików tematycznych przeniesiono wtedy wiersze `0x420C`, `0x4229`, `0x42CE` (FSV 3046), `0x82DB` i `0x800D` oraz całą dawną sekcję B (FSV z rejestru komponentu). Zostały komunikaty, których znaczenia nie udało się ustalić, martwe czujniki i ustawienia bez komunikatu NASA.
+Stan na 14.12.2026: wszystko, co ma tu znany sens, jest już w YAML. Do plików tematycznych przeniesiono wtedy wiersze `0x420C`, `0x4229`, `0x42CE` (FSV 3046), `0x82DB` i `0x800D` oraz całą dawną sekcję B (FSV z rejestru komponentu). Zostały komunikaty, których znaczenia nie udało się ustalić, martwe czujniki, kandydaci na pozycje zaworów rozprężnych, których jednostka może w ogóle nie wysyłać (B2), i ustawienia bez komunikatu NASA.
 
 ## A. Widziane na magistrali w logu 08.10.2026, bez encji
 
@@ -28,6 +28,16 @@ Inne nieopisane komunikaty, które zmieniły się przy starcie sprężarki: `0x8
 ## B. FSV z rejestru komponentu bez encji w YAML
 
 Brak. Od 14.12.2026 w `samsung_hvac.yaml` są wszystkie FSV, które komponent ma w `components/samsung_nasa/nasa/fsv.py`; opisy, wartości fabryczne i stan z menu sterownika z 05.12.2026: [`fsv.md`](fsv.md).
+
+## B2. Zawory rozprężne: kandydaci z listy kodów, niewidziani w logu 08.10.2026
+
+Do oceny pracy zaworów rozprężnych przy niskim tłoczeniu ([`energy-diagnostics.md`](energy-diagnostics.md)). Żadnego z tych komunikatów nie było w 5-minutowym logu z 08.10.2026, więc nie wiadomo, czy ta jednostka je wysyła. Komponent tylko nasłuchuje magistrali; komunikat, którego urządzenie samo nie wysyła, można odpytać akcją `samsung_nasa.request_read` (np. w bloku `interval`) [K]. Główny zawór jednostki zewnętrznej (`0x8229`) jest już w YAML.
+
+| ID | Nazwa NASA | Wartości | Uwagi i hipoteza |
+|---|---|---|---|
+| `0x4217`<br>IN | `VAR_IN_EEV_VALUE_REAL_1` | brak próbek | Lista kodów: „Current EEV development level”, czyli bieżące otwarcie zaworu rozprężnego jednostki wewnętrznej. Sterownik pokazuje „EEV Step” 0–2000 kroków w informacjach o stanie strefy wewnętrznej (M s. 18); może to być ten komunikat [W]. Instrukcja serwisowa Samsunga EHS przy E416 wymienia zawory zewnętrzny i wewnętrzny, więc jednostka hydro może mieć własny zawór [W]. Do potwierdzenia: encja na `nasa_device_1` i porównanie z odczytem na sterowniku |
+| `0x4218`<br>IN | `VAR_IN_EEV_VALUE_REAL_2` | brak próbek | Drugi zawór jednostki wewnętrznej („Current EEV2 development level”). Najpewniej nieużywany w EHS [W] |
+| `0x82D2`<br>OUT | `VAR_OUT_SUB_COND_EEV_STEP` | brak próbek | Zawór dochładzacza (Sub EEV). Czy AE060RXEDEG go ma, nieznane |
 
 ## C. Ustawienia z instrukcji bez encji w komponencie
 

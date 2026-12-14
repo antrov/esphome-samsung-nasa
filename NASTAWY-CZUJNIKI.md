@@ -1,6 +1,8 @@
 # Eksperyment: czujniki pokojowe – weryfikacja nastaw v3.1 i korekta w v3.2 / v4
 
 > **Status (07.12.2026): w v3.1 czujniki tylko mierzą.** Właściciel dodaje sześć czujników temperatury w pomieszczeniach i korzysta z odczytu temperatury wewnętrznej z rekuperatora (sekcja 1). Nastawy z [`NASTAWY.md`](NASTAWY.md), sekcja 5, zostają bez zmian. **Cel:** na podstawie tych pomiarów sprawdzić, czy nastawy v3.1 trafiają (sekcja 3), i poprawić je w **kolejnej wersji, v3.2 lub v4** (sekcja 6). Wersja i zakres korekty nie są jeszcze wybrane. Wszystko oznaczone **[W]** jest wnioskiem lub propozycją do decyzji właściciela.
+>
+> **14.12.2026: tydzień 1 przeanalizowany** ([`analizy/2026-12-14-tydzien-1.md`](analizy/2026-12-14-tydzien-1.md)). Od 09.12 przesunięcie krzywej wynosi −2,5 (właściciel), a temperatura przy nim jest wg właściciela **docelowa** (sekcja 3). Offsety czujników z testu w pojemniku: sekcja 1.2; wyniki kontroli: sekcja 4.2. Propozycje v3.2 czekają na decyzję właściciela. **Czujniki trzeba odłożyć na miejsca** (test w pojemniku zakończony).
 
 Legenda źródeł jak w [`NASTAWY.md`](NASTAWY.md): **U** – dane właściciela · **M** – instrukcja Samsunga · **V** – instrukcja Purmo Vido S2 · **W** – wniosek lub propozycja, do potwierdzenia. Zakładam, że czujniki są encjami Home Assistanta (tak zakłada sekcja 6.1 `NASTAWY.md`), a **nie** częścią `samsung_hvac.yaml`, więc nie mają wierszy w [`catalog/`](catalog/README.md). Jeśli trafią do YAML, obowiązuje reguła katalogu z [`AGENTS.md`](AGENTS.md).
 
@@ -27,6 +29,21 @@ Odczyt „Inside temperature” z centrali wentylacyjnej przez integrację z HA 
 **Co mierzy [W].** Przewodnik do integracji z HA opisuje, że Zehnder nazywa „extract” powietrze zasysane z pomieszczeń, a HA „inside” ([przewodnik](https://github.com/hbhrugubanda/zehnder-hrv-ha-guide)). Instrukcja serwisowa Zehnder umieszcza czujnik powietrza wywiewanego (ETA) w górnej części centrali ([instrukcja serwisowa](https://zehnderamerica.com/wp-content/uploads/2024/08/ComfoAir_Q_Service_Zehnder-America_EN_2022.05.18.pdf)). Wniosek: **temperatura powietrza wyciąganego, zmierzona w centrali**, czyli po przejściu kanałami z punktów wyciągu. Oba źródła znam tylko z opisów wyszukiwarki (07.12.2026): pobranie stron zablokowała sieć środowiska, więc nie zostały przeczytane w całości. Potwierdzi to porównanie z odczytem „extract” w aplikacji lub na panelu Zehnder.
 
 **Jak go używać [W]:** wyłącznie jako odczyt pomocniczy. Według projektu (sekcja 2) uśrednia sześć punktów wyciągu, z czego prawie połowę stanowią łazienki, a 39 % przepływu pochodzi z pomieszczeń bez czujników. Ma przez to offset względem pokoi (kanały, skład wyciągu, prysznice), którego nie da się rozdzielić na składniki; wylicza się go z danych (sekcja 4, test 3). Nie jest temperaturą salonu ani pokoi.
+
+### 1.2 Offsety czujników (test w pojemniku, 13–14.12.2026) [U]
+
+Od 13.12 21:19 do 14.12 11:05 wszystkie sześć czujników leżało razem w jednym pojemniku, z dala od źródeł ciepła i zimna [U]. Offsety policzono w oknie 14.12 01:01–11:05, po wyrównaniu temperatur, względem średniej sześciu czujników. Są więc względne: bez wzorcowego termometru nie wiadomo, który czujnik pokazuje prawdę. W trzech częściach okna (stygnięcie, minimum, nagrzewanie) offset zmieniał się o najwyżej 0,04 K, w gabinecie o 0,10 K (rozdzielczość 0,1 K).
+
+| Czujnik | Offset [K] | Odczyt skorygowany | Raportowanie |
+|---|---|---|---|
+| `climate_04` Pantry | +0,17 | odczyt − 0,17 | co ok. 30 min, 0,01 K |
+| `climate_02` Kitchen | +0,13 | odczyt − 0,13 | co ok. 30 min, 0,01 K |
+| `climate_03` Living Room | +0,11 | odczyt − 0,11 | co ok. 30 min, 0,01 K |
+| `climate_05` Bathroom | +0,01 | odczyt | co ok. 30 min, 0,01 K |
+| `Temperature/Humidity Sensor 7B1F` Gabinet | −0,18 | odczyt + 0,18 | co ok. 30 s, 0,1 K |
+| `climate_06` Children bedroom | −0,23 | odczyt + 0,23 | co ok. 30 min, 0,01 K |
+
+Korekta jest potrzebna przy każdym porównaniu pomieszczeń, bo rozrzut 0,4 K to tyle, ile wynosi połowa przyjętego pasa ±0,5 K. Skrypt [`tools/room_sensor_report.py`](tools/room_sensor_report.py) wylicza offsety z okresu w pojemniku i stosuje je automatycznie. Test warto powtórzyć raz na sezon [W].
 
 ## 2. Przepływ powietrza i jak czytać czujniki
 
@@ -74,7 +91,7 @@ Poddasze ma własną nastawę na klimakonwektorach i reguluje się samo, o ile w
 
 Czujniki sprawdzają **tylko nastawy, które wpływają na temperaturę pomieszczeń**. Nastawy CWU i limity (FSV 1031, 1051, 3021, 3025, 3032, 3041, `Hot Water Target Temperature`) oceniają pomiary z sekcji 6.1 `NASTAWY.md`: energia, grzałka, starty sprężarki. Korekty w ostatniej kolumnie pochodzą z tabeli objawów w sekcji 6.2 `NASTAWY.md`; pozycje oznaczone [W] są dodatkiem tej notatki.
 
-Ocena zawsze **w przedziałach temperatury zewnętrznej** (poniżej −5; −5…0; 0…+5; +5…+10; powyżej +10 °C), bo każda nastawa działa w innym zakresie. Wartość zadana: 22 °C, średnia strefy (sekcja 5).
+Ocena zawsze **w przedziałach temperatury zewnętrznej** (poniżej −5; −5…0; 0…+5; +5…+10; powyżej +10 °C), bo każda nastawa działa w innym zakresie. Wartość zadana: do 14.12.2026 22 °C, średnia strefy (sekcja 5). **Od 14.12.2026 cel to temperatura z okresu 09.12 12:36 – 13.12 21:19 (przesunięcie −2,5), którą właściciel uznał za idealną [U]:** parter ok. 23,3 °C (salon 23,1, gabinet 22,8, kuchnia 23,9), poddasze ok. 21,3 °C (20,3–22,0, zależnie od wody, sekcja 3.1). Wartości po korekcie offsetów (sekcja 1.2).
 
 | Nastawa v3.1 | Czujniki | Przedział zewn. | Wynik → możliwa korekta |
 |---|---|---|---|
@@ -90,6 +107,17 @@ Ocena zawsze **w przedziałach temperatury zewnętrznej** (poniżej −5; −5�
 **Chłodzenie (sezon 2027).** `climate_05` i `climate_06` w trybie Cool pokażą, czy nastawa wody strefy 2 (17–18 °C) wystarcza oraz czy ma sens FSV 1011 / 1012 / 2072 (sekcja 7 `NASTAWY.md`; sekcja 9, pkt 10). Zimą nie ma czego sprawdzać.
 
 **Zasada zmian:** jedna rzecz naraz, 2–3 doby obserwacji przy podobnej temperaturze zewnętrznej, wynik do sekcji 10 `NASTAWY.md` (6.2 `NASTAWY.md`). Czujniki pozwalają ocenić skutek, ale nie skracają czasu reakcji podłogówki, która jest rzędu godzin.
+
+### 3.1 Wynik tygodnia 1 (07–13.12.2026, temp. zewn. −3,5…+5,8 °C)
+
+Szczegóły i wykresy: [`analizy/2026-12-14-tydzien-1.md`](analizy/2026-12-14-tydzien-1.md).
+
+| Nastawa | Wynik | Wniosek |
+|---|---|---|
+| Przesunięcie (−1,5, od 09.12 −2,5) | Plan v3.1 z przesunięciem 0 był za ciepły; przy −2,5 temperatura docelowa [U] | Zostaje −2,5. Utrwalenie w FSV później (raport, propozycja 5) [W] |
+| WL1 (FSV 2021, 2022) i FSV 4041 = 2 | Zawór trzyma WL1 + przesunięcie ±0,2 K; parter stały, zależność od temp. zewn. −0,03 K/K w zakresie −3…+5 °C [U] | Bez zmian. Ciepły koniec (+5…+12 °C) i mróz z czujnikami w pokojach jeszcze niesprawdzone |
+| WL2 (FSV 2031, 2032) | Zasilanie poniżej 30 °C od ok. +1 °C na zewnątrz; poddasze 20,4 °C przy wodzie strefy 2 ≤ 29,5 °C i 22,0 °C przy > 31 °C [U] | Jeśli to za mało: FSV 2032 27 → 31 (raport, propozycja 2) [W] |
+| FSV 4013 = 18 | Nie dotyczy (temp. zewn. ≤ +6 °C) | – |
 
 ## 4. Dane i kontrola czujników (faza v3.1)
 
@@ -110,9 +138,18 @@ Ocena zawsze **w przedziałach temperatury zewnętrznej** (poniżej −5; −5�
 3. **Odczyt `inside`.** Nocą (bez prysznica) porównaj go ze średnią ważoną z kuchni (28 %), łazienki na piętrze (26 %) i spiżarni (6,5 %). Pozostałe 39 % wyciągu (łazienka na parterze, wiatrołap, pom. techniczne) nie ma czujników, więc ich wkład wejdzie do offsetu. Różnica stała w czasie to offset (zapisz go tutaj); zależna od temperatury zewnętrznej wskazuje straty w kanałach lub centralę w nieogrzewanej przestrzeni.
 4. **Klimakonwektory (`climate_05`, `climate_06`).** Jeśli odczyt skacze razem z włączaniem wentylatora (cykl 4 min pracy / 10 min przerwy, V s. 25), czujnik leży w strumieniu klimakonwektora.
 
+**Wyniki (14.12.2026, okres 09.12 12:36 – 13.12 21:19, po korekcie offsetów) [U]:**
+
+1. Nocą (02:00–05:00): salon − gabinet +0,39 K, kuchnia − salon +0,25 K, pokój dziecięcy − łazienka +0,33 K. Kolejność na parterze (nawiew < wyciąg) zgadza się z sekcją 2. Różnica między salonem a gabinetem, choć oba są na nawiewie, to cecha pomieszczeń lub montażu [W].
+2. Gabinet (raport co 30 s): szybkie wahania 0,05 K (odchylenie od średniej godzinnej), czyli brak oznak strumienia nawiewu [W]. Salonu nie da się tak sprawdzić (raport co 30 min).
+3. `inside` − średnia ważona kuchni, łazienki i spiżarni: nocą **+0,73 K**, od nocy do nocy 0,4–1,1 K, bez wyraźnej zależności od temperatury zewnętrznej (4 noce). Offset nie jest stały, więc `inside` zostaje tylko kontrolą krzyżową.
+4. Klimakonwektorów nie da się tak sprawdzić przy raportowaniu co 30 min. Pokój dziecięcy dwa razy spadł o ok. 2 K w ciągu godziny (11.12 ok. 17:00, 13.12 ok. 19:40); prawdopodobnie wietrzenie [W, do potwierdzenia].
+
 ### 4.3 Opcjonalny test przesunięcia
 
 Po 2–3 dobach obserwacji planu v3.1 (czyli po 08.12.2026): jednorazowa zmiana `Heating Curve Shift` o 1 K z zapisem czasu. Odpowiada na sekcję 9, pkt 12 (czy przesunięcie rusza `0x427F` i `0x428C`) oraz pokazuje, jak szybko reagują pokoje.
+
+**Wykonany de facto 09.12.2026 00:36** (właściciel: −1,5 → −2,5). Przesunięcie rusza obie krzywe: `0x427F` 1:1, `0x428C` przez zawór z dokładnością ok. 0,2 K [U]. Średnia parteru spadła w ciągu kolejnych dni tylko o ok. 0,15 K, więc reakcja domu jest wolniejsza niż doba [W].
 
 ## 5. Ocena po fazie 1
 
@@ -147,6 +184,8 @@ Zasady bezpieczeństwa każdej automatyzacji [W]: brak danych z czujnika dłuże
 3. Czy `inside` w HA równa się temperaturze „extract” w aplikacji lub na panelu Zehnder (sekcja 1.1).
 4. Miejsce czujników względem kratek (gdy będzie okazja; test z sekcji 4.2 i tak to sprawdzi).
 5. Przypisanie do wierszy projektu: gabinet = „Pokój” 36 m³ na parterze (zakładam [W]); `climate_06` = który z trzech pokoi na piętrze (28 / 26 / 19 m³).
+6. (14.12.2026) Czy poddasze 20–20,5 °C w dniach 10–11.12 (+2…+5 °C na zewnątrz) było akceptowalne. Od tego zależy zmiana FSV 2032.
+7. (14.12.2026) Kiedy przesunięcie zmieniono z 0 na −1,5 (między 05 a 07.12; w eksporcie go nie ma) i czy spadki w pokoju dziecięcym to wietrzenie.
 
 ## 8. Historia notatki
 
@@ -156,3 +195,4 @@ Zasady bezpieczeństwa każdej automatyzacji [W]: brak danych z czujnika dłuże
 | 07.12.2026 (później) | Dodano gabinet (`Temperature/Humidity Sensor 7B1F`, nawiew) i odczyt `sensor.comfoairq_inside_temperature` z rekuperatora (wg opisów źródeł temperatura powietrza wyciąganego w centrali [W]; strony źródłowe nie zostały pobrane) |
 | 07.12.2026 (później) | Przebudowa wg wskazówki właściciela: punkty nawiewu i wyciągu służą do określenia **kierunku przepływu powietrza** (sekcja 2), cel to **weryfikacja nastaw v3.1 i ich korekta** (sekcje 3 i 6), automatyka tylko jako opcja. Usunięto analizę wsteczną i pytania o rekuperator, które nie były potrzebne |
 | 07.12.2026 (później) | Dodano projekt wentylacji (tabela 1.4): bilans pięter (netto 40 m³/h z piętra na parter), obie łazienki, wiatrołap i pom. techniczne na wywiewie, trzy pokoje na piętrze z nawiewem, skład `inside` wg przepływów. Poprawiono role `climate_05`, spiżarni i `inside` |
+| 14.12.2026 | Tydzień 1 przeanalizowany (eksport 07.12 23:30 – 14.12 11:05, raport [`analizy/2026-12-14-tydzien-1.md`](analizy/2026-12-14-tydzien-1.md)). Dodano offsety z testu w pojemniku (1.2), cel temperatury wg właściciela (3), wynik tygodnia (3.1) i wyniki kontroli (4.2) |
