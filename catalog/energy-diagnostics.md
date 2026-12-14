@@ -78,13 +78,14 @@ Wniosek [**W**]: usterka trwa, choć nie ma już kodów błędów, przegrzewania
 
 Obieg przestał sprężać: gorący gaz wraca na stronę ssawną zamiast do skraplacza (nieszczelność wewnętrzna sprężarki albo zawór 4-drożny w położeniu pośrednim), a nadprądy 462/464 i nieudane rozruchy wskazują na mechaniczne uszkodzenie sprężarki. Tłoczenie na przemian dużo powyżej i dużo poniżej celu `0x8223` pasuje też do niesprawnego zaworu rozprężnego jako przyczyny pierwotnej (zalewanie sprężarki cieczą). Rozstrzygnie pomiar serwisowy: ciśnienia ssania i tłoczenia, rezystancja uzwojeń i izolacji sprężarki, test przełączania zaworu 4-drożnego oraz położenie EEV (`0x8229`, dodane po awarii).
 
-### Naprawa 16–25.11.2026 [U]
+### Naprawy gwarancyjne 2026 [U]
 
-Źródło: protokoły naprawy gwarancyjnej (właściciel, 14.12.2026).
+Źródło: protokoły naprawy gwarancyjnej (właściciel, 14.12.2026). Urządzenie kupione 28.02.2022.
 
-- **Jednostka zewnętrzna AE060RXEDEG**, protokół z datą 17.11.2026 (data zakończenia pusta): opis „brak ciśnienia na tłoczeniu”, **wymieniono sprężarkę i zawór 4-drożny**. Pasuje to do hipotezy wyżej (sprężarka albo zawór 4-drożny). Ilości czynnika po napełnieniu protokół nie podaje.
+- **Jednostka zewnętrzna, 21–28.09.2026** (zgłoszenie 21.09, zakończenie 28.09): opis „zacina się zawór czterodrogowy”, **wymieniono zawór 4-drożny** (część DB96-24719A). Obieg chłodniczy był więc otwierany i napełniany po raz pierwszy już we wrześniu, **przed początkiem danych w HA (08.10.2026)**. Wszystkie dane w katalogu pochodzą z okresu po tej naprawie; danych z obiegu nigdy nieotwieranego nie ma.
+- **Jednostka zewnętrzna AE060RXEDEG, listopad 2026**, protokół z datą 17.11.2026 (data zakończenia pusta): opis „brak ciśnienia na tłoczeniu”, **wymieniono sprężarkę i ponownie zawór 4-drożny** (ta sama część DB96-24719A co 28.09) oraz dalsze części na drugiej stronie protokołu (kody DB81/DB92/DB93; DB92 to w numeracji Samsunga najpewniej płytki elektroniki [W, do potwierdzenia u serwisu]). Pasuje to do hipotezy wyżej (sprężarka albo zawór 4-drożny). Ilości czynnika po napełnieniu żaden protokół nie podaje.
 - **Kiedy, według danych** (średnie godzinowe HA, 08.10–14.12.2026) [L, interpretacja W]: sprężarka pracowała ostatni raz 10.11 ok. 11:00, potem do 24.11 `0x820A` i `0x8280` miały 1–10 °C, jak na zewnątrz. 24.11 13:00–15:00 brak danych (jednostka bez zasilania), o 16:00–17:00 tłoczenie 24–30 °C, czyli pierwsze uruchomienie: **wymiana najpewniej 24.11.2026**. Od ok. 18:00 24.11 do 03.12 19:00 brak jakichkolwiek danych z pompy, co pasuje do usterki jednostki wewnętrznej poniżej.
-- **Jednostka wewnętrzna (hydro) AE090RNYDEG**, protokół z 25.11.2026: w czasie pracy błąd **E101** (komunikacja jednostka hydro – jednostka zewnętrzna), po dwóch ponownych uruchomieniach i wyłączeniu zasilania **E604** (komunikacja jednostka hydro – sterownik przewodowy; M s. 58). Wymieniono jedną część; jej numeru katalog nie rozszyfrowuje.
+- **Jednostka wewnętrzna (hydro) AE090RNYDEG**, protokół z 25.11.2026: w czasie pracy błąd **E101** (komunikacja jednostka hydro – jednostka zewnętrzna), po dwóch ponownych uruchomieniach i wyłączeniu zasilania **E604** (komunikacja jednostka hydro – sterownik przewodowy; M s. 58). Wymieniono jedną część (kod DB92, najpewniej płytka elektroniki [W]).
 - Instalacja to więc system split: wymiennik płytowy (skraplacz w grzaniu, `0x4205`/`0x4206`) jest w jednostce hydro, a sprężarka, EEV i parownik w jednostce zewnętrznej [W, z modeli i M s. 37].
 
 ### Sygnatury, które warto monitorować
@@ -109,15 +110,22 @@ Wszystkie przy pracującej sprężarce (`0x8238` > 0), poza odszranianiem:
 - **Tłoczenie `0x820A` przez 99 % stabilnej pracy ponad 15 K poniżej celu `0x8223`** (mediana 32,4 °C przy celu ok. 66 °C), 0,2–0,5 K nad `0x4206`; `0x8280` średnio 31,6 °C. Wyjątek: długa praca na 55–66 Hz przy −8…−10 °C (14.12.2026 02:00–05:00), tłoczenie 57–68 °C.
 - Ładowanie CWU (zasilanie 45–55 °C): COP 2,2–2,3, prawie tyle samo co ogrzewanie wodą o 15–20 K chłodniejszą.
 
-Wniosek [W]: brak przegrzania tłoczenia przy niskim COP wskazuje na pracę sprężarki na mokro (zawór EEV zbyt otwarty lub nieszczelny, albo za dużo czynnika). To łagodniejsza postać objawu z 09.11.2026 10:35 („tłoczenie 27–31 °C przy celu 62 °C”). Do potwierdzenia: `0x8229` w eksporcie i pomiar serwisowy (ciśnienia ssania i tłoczenia, przegrzanie, dochłodzenie, ilość czynnika). Sprężarka i zawór 4-drożny są nowe (ok. 24.11.2026), a obieg był wtedy napełniany od nowa.
+Wniosek [W]: brak przegrzania tłoczenia przy niskim COP wskazuje na pracę sprężarki na mokro (zawór EEV zbyt otwarty lub nieszczelny, albo za dużo czynnika). To łagodniejsza postać objawu z 09.11.2026 10:35 („tłoczenie 27–31 °C przy celu 62 °C”). Do potwierdzenia: `0x8229` w eksporcie i pomiar serwisowy (ciśnienia ssania i tłoczenia, przegrzanie, dochłodzenie, ilość czynnika). Sprężarka i zawór 4-drożny są nowe (ok. 24.11.2026), a obieg był wtedy napełniany od nowa (drugi raz w ciągu dwóch miesięcy, poprzednio 28.09.2026).
 
-**Tłoczenie przed awarią (średnie godzinowe HA, 08.10–14.12.2026) [L].** Godziny z pracą sprężarki (średnie `0x820A` > 25 °C) i celem `0x8223` ≤ 80 °C; grudzień uśredniony tak samo:
+**Przed awarią i po naprawie w tych samych warunkach (średnie godzinowe HA, 08.10–14.12.2026) [L].** Drugi eksport (141 encji): do 04.12.2026 statystyki godzinowe, potem pojedyncze odczyty uśrednione do godzin. Godziny ogrzewania = sprężarka średnio ≥ 15 Hz, przyrost licznika ogrzewania HA > 0,05 kWh, bez CWU w tej i sąsiednich godzinach i bez fikcyjnej grzałki (`0x8414` − `0x8411` > 0,5 kWh). Liczniki HA działają od 16.10, więc „przed awarią” = 17.10–06.11. Tabela i definicje: [`tools/hp_period_compare.py`](../tools/hp_period_compare.py).
 
-| Okres | Godzin | Mediana `0x8223` − `0x820A` [K] | Godzin z luką < 10 K |
-|---|---|---|---|
-| 09–31.10.2026 | 449 | 32 | 5 % |
-| 01–06.11.2026 | 134 | 23 | 19 % |
-| 07.11 – 10.11.2026 10:00 (awaria) | 64 | 8 | 56 % |
-| 03–14.12.2026 (po naprawie) | 238 | 34 | 1 % |
+| T zewn. | Okres | Godzin | Zasilanie `0x4238` [°C] | Sprężarka [Hz] | COP `0x4427`/`0x8414` | W/Hz | `0x8223` − `0x820A` [K] | `0x820A` − `0x4238` [K] | `0x820A` − `0x4206` [K] | `0x8218` − `0x8204` [K] |
+|---|---|---|---|---|---|---|---|---|---|---|
+| −3…0 °C | 17.10–06.11 | 23 | 33,4 | 33 | 2,44 | 69 | 25 | **13,0** | **8,1** | −1,1 |
+| −3…0 °C | 04–14.12 | 59 | 32,9 | 33 | 2,01 | 53 | 35 | **2,8** | **1,4** | −0,4 |
+| 0…+3 °C | 17.10–06.11 | 31 | 33,9 | 26 | 2,73 | 84 | 18 | **17,5** | **10,6** | −2,2 |
+| 0…+3 °C | 04–14.12 | 20 | 33,2 | 32 | 2,22 | 59 | 33 | **3,2** | **1,4** | −0,5 |
+| +3…+6 °C | 17.10–06.11 | 35 | 34,3 | 23 | 2,86 | 91 | 16 | **17,4** | **10,1** | −2,0 |
+| +3…+6 °C | 04–14.12 | 7 | 28,9 | 18 | 2,13 | 53 | 32 | **0,6** | **−0,2** | +1,4 |
+| całość | 07–09.11 (awaria) | 38 | 30,5 | 49 | 1,06 | 37 | 3 | 36,7 | 20,4 | 0,0 |
 
-Niskie tłoczenie było więc już w październiku, przed awarią. Przyczyna (zawór EEV, ilość czynnika albo regulacja) najpewniej leży poza wymienionymi częściami i mogła przyczynić się do awarii sprężarki [W]. Ograniczenie: w październiku średnią mogły zaniżać postoje sprężarki, a stanu sprężarki z tego okresu nie ma. Analiza: [`analizy/2026-12-14-tydzien-1.md`](../analizy/2026-12-14-tydzien-1.md), sekcja 5.6.
+- **Luka do celu tłoczenia była też przed awarią** (16–25 K), więc samo niedochodzenie do `0x8223` nie jest objawem usterki tej jednostki.
+- **Po listopadowej naprawie, przy tej samej temperaturze zewnętrznej, wody i obrotach:** tłoczenie nad temperaturą zasilania spadło z 13–18 K do 1–3 K, a nad czujnikiem czynnika w jednostce hydro (`0x4206`) z 8–11 K do ok. 1 K, ciepło na 1 Hz o 25–40 %, COP o ok. 20–25 %, a wylot parownika `0x8218` jest bliżej temperatury powietrza. To samo widać w każdym zakresie obrotów (15–50 Hz). Przy ładowaniu CWU (woda 39–42 °C) tłoczenie jest nad zasilaniem tak samo jak przed awarią (11,2 i 11,7 K), a COP 2,29 → 2,12 przy pogodzie chłodniejszej o 8 K; problem widać więc głównie przy niskiej temperaturze wody.
+- **Ograniczenia:** średnie godzinowe mieszają pracę z postojem (postój zaniża średnią różnicę `0x820A` − `0x4206`, więc przed awarią w czasie pracy była co najmniej taka jak w tabeli); w grudniu pompa obiegowa pracowała na PWM ok. 60 % zamiast ok. 95 % (przepływ 19,7 zamiast 29,6 L/min), co wg oceny [W] zmienia COP najwyżej o kilka procent; wszystkie dane są już po naprawie z 28.09.2026.
+
+Wniosek [W]: obecna niska sprawność **pojawiła się z listopadową naprawą**, a nie przed awarią. Najbardziej prawdopodobne przyczyny: ilość czynnika po ponownym napełnieniu, zawór EEV lub jego sterowanie (część elektroniki też wymieniono), rzadziej sprężarka o innych parametrach. Źle zamocowany czujnik tłoczenia na nowej sprężarce jest mało prawdopodobny: niezależny czujnik `0x4206` w jednostce hydro (inne urządzenie niż naprawiana jednostka zewnętrzna) pokazuje gaz tak samo chłodny. Wylot parownika bliżej temperatury powietrza pasuje do wyższego ciśnienia parowania przy zalanym parowniku (EEV za szeroko otwarty albo za dużo czynnika). Rozstrzygnie pomiar serwisowy. Wcześniejsza wersja tego wpisu (14.12.2026) mówiła, że przyczyna istniała już przed awarią; opierała się tylko na luce do celu i jest nieaktualna. Analiza: [`analizy/2026-12-14-tydzien-1.md`](../analizy/2026-12-14-tydzien-1.md), sekcje 5.6–5.7.
