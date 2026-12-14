@@ -375,10 +375,28 @@ sensor:
   # Position of the main expansion valve in steps (0 to 480 seen in the 2026-10-08 log). Together
   # with the discharge temperature it tells a valve fault from a compressor that does not pump.
   # Not in the sensor registry on main, so unit and state class are defined here; no scaling.
+  # Polled every minute by the interval block at the end of this file.
   - platform: samsung_nasa
+    id: eev1_position
     message: 0x8229
     nasa_device_id: nasa_device_2
     name: "EEV1 position"
+    unit_of_measurement: steps
+    state_class: measurement
+    accuracy_decimals: 0
+    icon: mdi:valve
+
+  # --- Test, added 2026-12-14 (see catalog/hydraulics.md and catalog/unused.md, section B2) ---
+  # Expansion valve of the indoor (hydro) unit, if it has one: VAR_IN_EEV_VALUE_REAL_1 ("Current EEV
+  # development level"). Never seen in a log, so it is polled every minute by the interval block at
+  # the end of this file. Keep it if it reports plausible steps (the wired controller shows "EEV
+  # Step" 0-2000); remove it if it stays unknown or reports a constant.
+  # Not in the sensor registry on main, so unit and state class are defined here; no scaling.
+  - platform: samsung_nasa
+    id: indoor_eev1_position
+    message: 0x4217
+    nasa_device_id: nasa_device_1
+    name: "Indoor EEV1 position"
     unit_of_measurement: steps
     state_class: measurement
     accuracy_decimals: 0
@@ -995,3 +1013,14 @@ text_sensor:
       116: "EHS Mono"
       117: "EHS TDM"
       125: "EHS HT"
+
+# --- Test, added 2026-12-14: expansion valve positions once a minute ---
+# The component only listens to the bus and sends one read of every configured message at start-up.
+# 0x8229 was missing from the Home Assistant exports of December 2026 and 0x4217 was never seen, so
+# both are requested here. One broadcast read packet with two messages per minute.
+interval:
+  - interval: 60s
+    startup_delay: 60s
+    then:
+      - samsung_nasa.request_read:
+          id: [eev1_position, indoor_eev1_position]

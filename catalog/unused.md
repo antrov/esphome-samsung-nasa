@@ -31,11 +31,10 @@ Brak. Od 14.12.2026 w `samsung_hvac.yaml` są wszystkie FSV, które komponent ma
 
 ## B2. Zawory rozprężne: kandydaci z listy kodów, niewidziani w logu 08.10.2026
 
-Do oceny pracy zaworów rozprężnych przy niskim tłoczeniu ([`energy-diagnostics.md`](energy-diagnostics.md)). Żadnego z tych komunikatów nie było w 5-minutowym logu z 08.10.2026, więc nie wiadomo, czy ta jednostka je wysyła. Komponent tylko nasłuchuje magistrali; komunikat, którego urządzenie samo nie wysyła, można odpytać akcją `samsung_nasa.request_read` (np. w bloku `interval`) [K]. Główny zawór jednostki zewnętrznej (`0x8229`) jest już w YAML.
+Do oceny pracy zaworów rozprężnych przy niskim tłoczeniu ([`energy-diagnostics.md`](energy-diagnostics.md)). Żadnego z tych komunikatów nie było w 5-minutowym logu z 08.10.2026, więc nie wiadomo, czy ta jednostka je wysyła. Komponent tylko nasłuchuje magistrali; komunikat, którego urządzenie samo nie wysyła, można odpytać akcją `samsung_nasa.request_read` (np. w bloku `interval`) [K]. Główny zawór jednostki zewnętrznej (`0x8229`) jest już w YAML, a od 14.12.2026 także testowo `0x4217` (zawór jednostki wewnętrznej, opis w [`hydraulics.md`](hydraulics.md)); oba są odpytywane co minutę blokiem `interval`.
 
 | ID | Nazwa NASA | Wartości | Uwagi i hipoteza |
 |---|---|---|---|
-| `0x4217`<br>IN | `VAR_IN_EEV_VALUE_REAL_1` | brak próbek | Lista kodów: „Current EEV development level”, czyli bieżące otwarcie zaworu rozprężnego jednostki wewnętrznej. Sterownik pokazuje „EEV Step” 0–2000 kroków w informacjach o stanie strefy wewnętrznej (M s. 18); może to być ten komunikat [W]. Instrukcja serwisowa Samsunga EHS przy E416 wymienia zawory zewnętrzny i wewnętrzny, więc jednostka hydro może mieć własny zawór [W]. Do potwierdzenia: encja na `nasa_device_1` i porównanie z odczytem na sterowniku |
 | `0x4218`<br>IN | `VAR_IN_EEV_VALUE_REAL_2` | brak próbek | Drugi zawór jednostki wewnętrznej („Current EEV2 development level”). Najpewniej nieużywany w EHS [W] |
 | `0x82D2`<br>OUT | `VAR_OUT_SUB_COND_EEV_STEP` | brak próbek | Zawór dochładzacza (Sub EEV). Czy AE060RXEDEG go ma, nieznane |
 
