@@ -384,6 +384,33 @@ sensor:
     accuracy_decimals: 0
     icon: mdi:valve
 
+  # --- Added 2026-12-14 from catalog/unused.md (meaning established, see the catalogue) ---
+  # Neither message is in the sensor registry on main, so unit, class and scaling are defined here.
+  # Outdoor temperature as the indoor unit sees it (same values as 0x8204 in the 2026-10-08 log).
+  - platform: samsung_nasa
+    message: 0x420C
+    nasa_device_id: nasa_device_1
+    name: "Outdoor temperature (indoor unit)"
+    unit_of_measurement: °C
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 1
+    icon: mdi:thermometer
+    filters:
+      - lambda: return (int16_t)x;
+      - multiply: 0.1
+  # Phase current of the outdoor unit in whole amperes (0 and 5-9 in the 2026-10-08 log, while
+  # 0x8217 showed 0 to 7.9 A), so no scaling.
+  - platform: samsung_nasa
+    message: 0x82DB
+    nasa_device_id: nasa_device_2
+    name: "Outdoor phase current"
+    unit_of_measurement: A
+    device_class: current
+    state_class: measurement
+    accuracy_decimals: 0
+    icon: mdi:current-ac
+
 binary_sensor:
   # --- Added from README tables ---
   - platform: samsung_nasa
@@ -596,6 +623,154 @@ number:
     nasa_device_id: nasa_device_1
     name: "FSV 5019 Outing DHW tank temperature"
 
+  # --- FSV settings added 2026-12-14 from catalog/unused.md (all defined in the registry on main) ---
+  # Writing any of these changes the installation like a change on the wired controller; the
+  # heating and cooling curve (20xx) and 4013/4041/4042 are part of the plan in NASTAWY.md.
+  # Heating water law (weather compensation curve)
+  - platform: samsung_nasa
+    message: 0x4254
+    nasa_device_id: nasa_device_1
+    name: "FSV 2011 Heating WL outdoor temperature cold point"
+  - platform: samsung_nasa
+    message: 0x4255
+    nasa_device_id: nasa_device_1
+    name: "FSV 2012 Heating WL outdoor temperature warm point"
+  - platform: samsung_nasa
+    message: 0x4256
+    nasa_device_id: nasa_device_1
+    name: "FSV 2021 WL1 heating water at cold point"
+  - platform: samsung_nasa
+    message: 0x4257
+    nasa_device_id: nasa_device_1
+    name: "FSV 2022 WL1 heating water at warm point"
+  - platform: samsung_nasa
+    message: 0x4258
+    nasa_device_id: nasa_device_1
+    name: "FSV 2031 WL2 heating water at cold point"
+  - platform: samsung_nasa
+    message: 0x4259
+    nasa_device_id: nasa_device_1
+    name: "FSV 2032 WL2 heating water at warm point"
+  # Cooling water law
+  - platform: samsung_nasa
+    message: 0x425A
+    nasa_device_id: nasa_device_1
+    name: "FSV 2051 Cooling WL outdoor temperature warm point"
+  - platform: samsung_nasa
+    message: 0x425B
+    nasa_device_id: nasa_device_1
+    name: "FSV 2052 Cooling WL outdoor temperature hot point"
+  - platform: samsung_nasa
+    message: 0x425C
+    nasa_device_id: nasa_device_1
+    name: "FSV 2061 WL1 cooling water at warm point"
+  - platform: samsung_nasa
+    message: 0x425D
+    nasa_device_id: nasa_device_1
+    name: "FSV 2062 WL1 cooling water at hot point"
+  - platform: samsung_nasa
+    message: 0x425E
+    nasa_device_id: nasa_device_1
+    name: "FSV 2071 WL2 cooling water at warm point"
+  - platform: samsung_nasa
+    message: 0x425F
+    nasa_device_id: nasa_device_1
+    name: "FSV 2072 WL2 cooling water at hot point"
+  # DHW disinfection and energy metering. The unit reports FSV 3046 in minutes; the registry on
+  # main converts it to hours (480 min = 8 h in the 2026-10-08 log).
+  - platform: samsung_nasa
+    message: 0x42CE
+    nasa_device_id: nasa_device_1
+    name: "FSV 3046 DHW disinfection max time"
+  - platform: samsung_nasa
+    message: 0x42ED
+    nasa_device_id: nasa_device_1
+    name: "FSV 3081 Backup heater stage 1 power"
+  - platform: samsung_nasa
+    message: 0x42EE
+    nasa_device_id: nasa_device_1
+    name: "FSV 3082 Backup heater stage 2 power"
+  - platform: samsung_nasa
+    message: 0x42EF
+    nasa_device_id: nasa_device_1
+    name: "FSV 3083 Booster heater power"
+  # Heating: heat pump, backup heater, backup boiler
+  - platform: samsung_nasa
+    message: 0x426D
+    nasa_device_id: nasa_device_1
+    name: "FSV 4012 Heating priority outdoor temperature"
+  - platform: samsung_nasa
+    message: 0x426E
+    nasa_device_id: nasa_device_1
+    name: "FSV 4013 Heating off outdoor temperature"
+  - platform: samsung_nasa
+    message: 0x4270
+    nasa_device_id: nasa_device_1
+    name: "FSV 4024 Backup heater threshold temperature"
+  - platform: samsung_nasa
+    message: 0x4271
+    nasa_device_id: nasa_device_1
+    name: "FSV 4025 Backup heater defrost water temperature"
+  - platform: samsung_nasa
+    message: 0x4272
+    nasa_device_id: nasa_device_1
+    name: "FSV 4033 Backup boiler threshold temperature"
+  # Mixing valve
+  - platform: samsung_nasa
+    message: 0x4286
+    nasa_device_id: nasa_device_1
+    name: "FSV 4042 Mixing valve target delta T heating"
+  - platform: samsung_nasa
+    message: 0x4287
+    nasa_device_id: nasa_device_1
+    name: "FSV 4043 Mixing valve target delta T cooling"
+  - platform: samsung_nasa
+    message: 0x40C1
+    nasa_device_id: nasa_device_1
+    name: "FSV 4044 Mixing valve control factor"
+  - platform: samsung_nasa
+    message: 0x4288
+    nasa_device_id: nasa_device_1
+    name: "FSV 4045 Mixing valve control interval"
+  - platform: samsung_nasa
+    message: 0x4289
+    nasa_device_id: nasa_device_1
+    name: "FSV 4046 Mixing valve running time"
+  # Inverter pump
+  - platform: samsung_nasa
+    message: 0x428A
+    nasa_device_id: nasa_device_1
+    name: "FSV 4052 Inverter pump target delta T"
+  - platform: samsung_nasa
+    message: 0x40C3
+    nasa_device_id: nasa_device_1
+    name: "FSV 4053 Inverter pump control factor"
+  # DHW saving, PV and Smart Grid
+  - platform: samsung_nasa
+    message: 0x427C
+    nasa_device_id: nasa_device_1
+    name: "FSV 5021 DHW saving temperature"
+  - platform: samsung_nasa
+    message: 0x42F0
+    nasa_device_id: nasa_device_1
+    name: "FSV 5023 DHW saving thermo on temperature"
+  - platform: samsung_nasa
+    message: 0x42DB
+    nasa_device_id: nasa_device_1
+    name: "FSV 5082 PV control cooling shift"
+  - platform: samsung_nasa
+    message: 0x42DC
+    nasa_device_id: nasa_device_1
+    name: "FSV 5083 PV control heating shift"
+  - platform: samsung_nasa
+    message: 0x42DD
+    nasa_device_id: nasa_device_1
+    name: "FSV 5092 Smart grid heating shift"
+  - platform: samsung_nasa
+    message: 0x42DE
+    nasa_device_id: nasa_device_1
+    name: "FSV 5093 Smart grid DHW shift"
+
 select:
   # was: water_heater_mode
   # The labels are the ones samsung_ac used (this component calls the first one "Economy").
@@ -649,6 +824,44 @@ select:
     nasa_device_id: nasa_device_1
     name: "FSV 3071 DHW 3-way valve direction"
 
+  # --- FSV settings added 2026-12-14 from catalog/unused.md ---
+  - platform: samsung_nasa
+    message: 0x4093
+    nasa_device_id: nasa_device_1
+    name: "FSV 2041 Heating WL type"
+  - platform: samsung_nasa
+    message: 0x4094
+    nasa_device_id: nasa_device_1
+    name: "FSV 2081 Cooling WL type"
+  - platform: samsung_nasa
+    message: 0x409E
+    nasa_device_id: nasa_device_1
+    name: "FSV 4011 Heating or DHW priority"
+  - platform: samsung_nasa
+    message: 0x409F
+    nasa_device_id: nasa_device_1
+    name: "FSV 4021 Backup heater"
+  - platform: samsung_nasa
+    message: 0x40A0
+    nasa_device_id: nasa_device_1
+    name: "FSV 4022 Backup and booster heater priority"
+  - platform: samsung_nasa
+    message: 0x40C0
+    nasa_device_id: nasa_device_1
+    name: "FSV 4041 Mixing valve"
+  - platform: samsung_nasa
+    message: 0x40C2
+    nasa_device_id: nasa_device_1
+    name: "FSV 4051 Inverter pump"
+  - platform: samsung_nasa
+    message: 0x40A5
+    nasa_device_id: nasa_device_1
+    name: "FSV 5042 Power peak control forced off parts"
+  - platform: samsung_nasa
+    message: 0x40A6
+    nasa_device_id: nasa_device_1
+    name: "FSV 5043 Power peak control input voltage"
+
 switch:
   # --- Added from README tables ---
   - platform: samsung_nasa
@@ -698,6 +911,40 @@ switch:
     nasa_device_id: nasa_device_1
     name: "FSV 5022 DHW saving mode"
 
+  # --- FSV settings added 2026-12-14 from catalog/unused.md ---
+  - platform: samsung_nasa
+    message: 0x40A1
+    nasa_device_id: nasa_device_1
+    name: "FSV 4023 Backup heater cold weather compensation"
+  - platform: samsung_nasa
+    message: 0x40A2
+    nasa_device_id: nasa_device_1
+    name: "FSV 4031 Backup boiler"
+  - platform: samsung_nasa
+    message: 0x40A3
+    nasa_device_id: nasa_device_1
+    name: "FSV 4032 Backup boiler priority"
+  - platform: samsung_nasa
+    message: 0x40A4
+    nasa_device_id: nasa_device_1
+    name: "FSV 5041 Power peak control"
+  - platform: samsung_nasa
+    message: 0x40A7
+    nasa_device_id: nasa_device_1
+    name: "FSV 5051 Frequency ratio control"
+  - platform: samsung_nasa
+    message: 0x411B
+    nasa_device_id: nasa_device_1
+    name: "FSV 5081 PV control"
+  - platform: samsung_nasa
+    message: 0x411C
+    nasa_device_id: nasa_device_1
+    name: "FSV 5091 Smart grid control"
+  - platform: samsung_nasa
+    message: 0x411D
+    nasa_device_id: nasa_device_1
+    name: "FSV 5094 Smart grid DHW mode"
+
 text_sensor:
   # --- Added from README tables ---
   - platform: samsung_nasa
@@ -728,3 +975,23 @@ text_sensor:
     message: 0x8235
     nasa_device_id: nasa_device_2
     name: "Error description (text)"
+
+  # --- Added 2026-12-14 from catalog/unused.md ---
+  # Outdoor fan state; the mapping comes from the text sensor registry on main.
+  - platform: samsung_nasa
+    message: 0x800D
+    nasa_device_id: nasa_device_2
+    name: "Outdoor fan operation state (text)"
+  # Indoor unit type code (115 in the 2026-10-08 log). Not in the registry on main; the texts are
+  # the EHS entries of the model table from NASA.ptc as published in pysamsungnasa.
+  - platform: samsung_nasa
+    message: 0x4229
+    nasa_device_id: nasa_device_1
+    name: "Indoor unit model (text)"
+    entity_category: diagnostic
+    icon: mdi:information-outline
+    mapping:
+      115: "EHS Split"
+      116: "EHS Mono"
+      117: "EHS TDM"
+      125: "EHS HT"
